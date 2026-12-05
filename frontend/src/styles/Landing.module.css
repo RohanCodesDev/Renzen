@@ -36,7 +36,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
-  background-color: #FAF8F5;
+  background-color: #FDFBF2;
   /* Complete off-white */
   display: flex;
   align-items: flex-start;
@@ -226,12 +226,13 @@
 
 @media (max-width: 768px) {
   .landingContainer {
-    --size-welcome: 1.35rem;
-    --size-house-of: 2.5rem;
-    --size-paramanna: 3.5rem;
-    --mandala-size: 380px;
-    padding-top: 16vh;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    --size-welcome: clamp(1rem, 4.5vw, 1.35rem);
+    --size-house-of: clamp(1.55rem, 7vw, 2.5rem);
+    --size-paramanna: clamp(2.15rem, 10.5vw, 3.5rem);
+    --gap-house-to-paramanna: -0.6rem;
+    --mandala-size: min(380px, 85vw);
+    padding-top: 18vh;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
 }

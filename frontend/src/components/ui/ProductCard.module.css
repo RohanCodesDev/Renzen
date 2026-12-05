@@ -84,6 +84,12 @@
   opacity: 1;
   pointer-events: auto;
 }
+@media (hover: none) {
+  .wishlistBtn {
+    opacity: 0.9;
+    pointer-events: auto;
+  }
+}
 .wishlistBtn:hover {
   background: white;
   transform: scale(1.1);

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Crown, Flame, Leaf, Heart, Star, Sparkles, Sprout, Coffee } from 'lucide-react';
 import ProductCard, { Product } from './ProductCard';
 import styles from './CoffeeProducts.module.css';
 

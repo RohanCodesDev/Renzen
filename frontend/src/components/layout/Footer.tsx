@@ -15,7 +15,7 @@ export default function Footer({ variant = 'green' }: FooterProps) {
           <div className={styles.brandCol}>
             <h2 className={styles.logo}>Renzen</h2>
             <p className={styles.description}>
-              Elevating the art of tea. From the misty hills of Darjeeling to the vibrant matcha fields of Uji, we bring the world's finest leaves directly to your cup.
+              Elevating the art of tea. From the misty hills of Darjeeling to the vibrant matcha fields of Uji, we bring the world&apos;s finest leaves directly to your cup.
             </p>
           </div>
 
@@ -24,19 +24,19 @@ export default function Footer({ variant = 'green' }: FooterProps) {
             <h3 className={styles.heading}>Shop</h3>
             <ul className={styles.list}>
               <li><Link href="/tea">Tea Collection</Link></li>
-              <li><Link href="/matcha">Ceremonial Matcha</Link></li>
-              <li><Link href="/coffee">Artisan Coffee</Link></li>
-              <li><Link href="/teaware">Teaware</Link></li>
+              <li><Link href="/renzen#collection">Ceremonial Matcha</Link></li>
+              <li><Link href="/coffees">Artisan Coffee</Link></li>
+              <li><Link href="/paramanna">Paramanna Pantry</Link></li>
             </ul>
           </div>
 
           <div className={styles.linksCol}>
             <h3 className={styles.heading}>About</h3>
             <ul className={styles.list}>
-              <li><Link href="/our-story">Our Story</Link></li>
-              <li><Link href="/sourcing">Sourcing Practices</Link></li>
-              <li><Link href="/journal">The Journal</Link></li>
-              <li><Link href="/contact">Contact Us</Link></li>
+              <li><Link href="/renzen">Renzen Atelier</Link></li>
+              <li><Link href="/paramanna#heritage">Sourcing Practices</Link></li>
+              <li><Link href="/paramanna">The House</Link></li>
+              <li><Link href="/">Portal</Link></li>
             </ul>
           </div>
 
@@ -46,16 +46,16 @@ export default function Footer({ variant = 'green' }: FooterProps) {
             <p className={styles.subtext}>Subscribe for early access to rare flushes and new harvests.</p>
             <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
               <input type="email" placeholder="Your email address" className={styles.input} />
-              <button type="submit" className={styles.submitBtn}><ArrowRight size={16} /></button>
+              <button type="submit" className={styles.submitBtn} aria-label="Subscribe"><ArrowRight size={16} /></button>
             </form>
           </div>
         </div>
 
         <div className={styles.bottom}>
-          <p>© {new Date().getFullYear()} Renzen Tea Co. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Renzen Beverages · The House of Paramanna.</p>
           <div className={styles.legal}>
-            <Link href="/privacy">Privacy Policy</Link>
-            <Link href="/terms">Terms of Service</Link>
+            <Link href="/paramanna#heritage">Purity Standards</Link>
+            <Link href="/renzen">Renzen Atelier</Link>
           </div>
         </div>
       </div>

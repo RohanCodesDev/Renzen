@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Leaf, Search, ShoppingBag } from 'lucide-react';
 import BrandSwitcher from '@/components/portal/BrandSwitcher';
 import { useCart } from '@/context/CartContext';
@@ -8,6 +8,7 @@ import styles from './RenzenNavbar.module.css';
 export default function RenzenNavbar() {
   const [scrolled, setScrolled] = useState(false);
   const { totalCount, openCart } = useCart();
+  const prevCountRef = useRef(totalCount);
   const [bump, setBump] = useState(false);
 
   useEffect(() => {
@@ -17,11 +18,16 @@ export default function RenzenNavbar() {
   }, []);
 
   useEffect(() => {
-    if (totalCount > 0) {
-      setBump(true);
-      const timer = setTimeout(() => setBump(false), 400);
-      return () => clearTimeout(timer);
+    if (totalCount > prevCountRef.current) {
+      const startTimer = setTimeout(() => setBump(true), 0);
+      const endTimer = setTimeout(() => setBump(false), 400);
+      prevCountRef.current = totalCount;
+      return () => {
+        clearTimeout(startTimer);
+        clearTimeout(endTimer);
+      };
     }
+    prevCountRef.current = totalCount;
   }, [totalCount]);
 
   return (

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import { MirrorBackground, ParamannaHome } from '@/components';
 import styles from '@/styles/Landing.module.css';
 
@@ -69,7 +70,10 @@ export default function LandingPage() {
       }, 75);
       return () => clearTimeout(timeout);
     } else {
-      setStep(4); // Line 3 typing complete
+      const done = setTimeout(() => {
+        setStep(4); // Line 3 typing complete
+      }, 0);
+      return () => clearTimeout(done);
     }
   }, [step, line3]);
 
@@ -145,10 +149,13 @@ export default function LandingPage() {
 
           {/* Half-appeared Sacred Mandala at bottom */}
           <div className={styles.mandalaWrapper} aria-hidden="true">
-            <img
+            <Image
               src="/mandalasvg.svg"
               alt=""
+              width={650}
+              height={650}
               className={styles.mandalaImage}
+              priority
             />
           </div>
         </div>

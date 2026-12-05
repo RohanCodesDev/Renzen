@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { Sparkles, Leaf, Sun } from 'lucide-react';
 import styles from './BrandSwitcher.module.css';
 
@@ -8,8 +7,6 @@ interface BrandSwitcherProps {
 }
 
 export default function BrandSwitcher({ currentBrand }: BrandSwitcherProps) {
-  const router = useRouter();
-
   return (
     <div className={styles.bar}>
       <div className={styles.container}>
@@ -31,11 +28,11 @@ export default function BrandSwitcher({ currentBrand }: BrandSwitcherProps) {
           <span className={styles.divider}>/</span>
 
           <Link
-            href="/paramanno"
+            href="/paramanna"
             className={`${styles.tab} ${currentBrand === 'paramanno' ? styles.tabActiveParamanno : ''}`}
           >
             <Sun size={13} className={styles.tabIcon} />
-            <span className={styles.tabTitle}>PARAMANNO</span>
+            <span className={styles.tabTitle}>PARAMANNA</span>
             <span className={styles.tabBadge}>Organic Foods</span>
           </Link>
         </div>

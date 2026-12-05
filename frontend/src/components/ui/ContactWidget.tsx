@@ -65,7 +65,7 @@ export default function ContactWidget() {
           </div>
           <div>
             <h3 className={styles.title}>
-              {router.pathname.startsWith('/paramanno') ? 'Paramanna Concierge' : 'Contact Renzen'}
+              {router.pathname.startsWith('/paramann') ? 'Paramanna Concierge' : 'Contact Renzen'}
             </h3>
             <p className={styles.subtitle}>We usually reply within a few hours.</p>
           </div>
@@ -106,7 +106,7 @@ export default function ContactWidget() {
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Contact Us"
       >
-        {isOpen ? <X size={28} /> : <MessageCircle size={28} />}
+        {isOpen ? <X size={22} strokeWidth={1.75} /> : <MessageCircle size={22} strokeWidth={1.75} />}
       </button>
       
     </div>

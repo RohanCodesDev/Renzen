@@ -4,9 +4,21 @@ import { Mail, MoreHorizontal, Filter } from 'lucide-react';
 import styles from '@/styles/Admin.module.css';
 import { useToast } from '@/context/ToastContext';
 
+interface AdminCustomer {
+  id: string;
+  name: string;
+  email: string;
+  ordersCount?: number;
+  totalSpent?: number;
+  joinedAt?: string;
+  orders?: number;
+  spent?: number;
+  joined?: string;
+}
+
 export default function AdminCustomers() {
   const { showToast } = useToast();
-  const [customers, setCustomers] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<AdminCustomer[]>([]);
 
   useEffect(() => {
     const fetchCustomers = async () => {
@@ -61,9 +73,9 @@ export default function AdminCustomers() {
                   <td style={{ fontWeight: 500 }}>{customer.id.substring(0, 8)}</td>
                   <td style={{ fontWeight: 600 }}>{customer.name}</td>
                   <td>{customer.email}</td>
-                  <td>{customer.ordersCount}</td>
-                  <td style={{ fontWeight: 500 }}>₹{customer.totalSpent}</td>
-                  <td>{new Date(customer.joinedAt).toLocaleDateString()}</td>
+                  <td>{customer.ordersCount ?? customer.orders ?? 0}</td>
+                  <td style={{ fontWeight: 500 }}>₹{customer.totalSpent ?? customer.spent ?? 0}</td>
+                  <td>{customer.joinedAt || customer.joined ? new Date(customer.joinedAt || customer.joined || '').toLocaleDateString() : '—'}</td>
                   <td>
                     <div className={styles.headerActions} style={{ gap: '0.25rem' }}>
                       <button className={styles.iconBtn} title="Email Customer" onClick={() => window.location.href = `mailto:${customer.email}`}><Mail size={16} /></button>

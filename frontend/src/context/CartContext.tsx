@@ -46,20 +46,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // Load from localStorage on client mount
   useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem('house_of_paramanno_cart');
-      const savedCoupon = localStorage.getItem('house_of_paramanno_coupon');
-      if (savedCart) {
-        setItems(JSON.parse(savedCart));
+    const timer = setTimeout(() => {
+      try {
+        const savedCart = localStorage.getItem('house_of_paramanno_cart');
+        const savedCoupon = localStorage.getItem('house_of_paramanno_coupon');
+        if (savedCart) {
+          setItems(JSON.parse(savedCart));
+        }
+        if (savedCoupon) {
+          setAppliedCoupon(savedCoupon);
+        }
+      } catch (e) {
+        console.warn('Could not read cart from localStorage', e);
+      } finally {
+        setIsLoaded(true);
       }
-      if (savedCoupon) {
-        setAppliedCoupon(savedCoupon);
-      }
-    } catch (e) {
-      console.warn('Could not read cart from localStorage', e);
-    } finally {
-      setIsLoaded(true);
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Save to localStorage whenever items or coupon change

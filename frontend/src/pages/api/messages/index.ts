@@ -9,7 +9,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         orderBy: { createdAt: 'desc' }
       });
       return res.status(200).json(messages);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: 'Failed to fetch messages' });
     }
   }
@@ -28,7 +28,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       sendAdminNotificationEmail('New Customer Message', `You received a new message from ${data.name} (${data.email}):\n\n${data.message}`);
 
       return res.status(201).json(message);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: 'Failed to create message' });
     }
   }

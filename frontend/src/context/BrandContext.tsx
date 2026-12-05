@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { useRouter } from 'next/router';
 
 export type BrandMode = 'portal' | 'renzen' | 'paramanno';
@@ -16,7 +16,7 @@ export interface BrandInfo {
 export const BRAND_CONFIG: Record<BrandMode, BrandInfo> = {
   portal: {
     id: 'portal',
-    name: 'The House of Paramanno',
+    name: 'The House of Paramanna',
     tagline: 'Artisanal Beverages & Vedic Organic Foods',
     badge: 'Dual Atelier',
     primaryColor: '#2C1E16',
@@ -34,7 +34,7 @@ export const BRAND_CONFIG: Record<BrandMode, BrandInfo> = {
   },
   paramanno: {
     id: 'paramanno',
-    name: 'Paramanno Organic Foods',
+    name: 'Paramanna Organic Foods',
     tagline: 'Pure Vedic Harvest — A2 Ghee, Wild Honey & Superfoods',
     badge: 'Traditional Luxury',
     primaryColor: '#2A1810',
@@ -51,25 +51,23 @@ interface BrandContextType {
 
 const BrandContext = createContext<BrandContextType | undefined>(undefined);
 
+function getRouteBrand(pathname: string): BrandMode {
+  if (pathname.startsWith('/paramann')) return 'paramanno';
+  if (pathname.startsWith('/renzen') || pathname === '/tea' || pathname === '/coffees') return 'renzen';
+  return 'portal';
+}
+
 export function BrandProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [brand, setBrandState] = useState<BrandMode>('portal');
+  const [override, setOverride] = useState<{ path: string; mode: BrandMode } | null>(null);
 
-  // Automatically sync brand state with current route
-  useEffect(() => {
-    const path = router.pathname;
-    if (path.startsWith('/paramanno')) {
-      setBrandState('paramanno');
-    } else if (path.startsWith('/renzen') || path === '/tea' || path === '/coffees') {
-      setBrandState('renzen');
-    } else if (path === '/') {
-      // Root default is portal unless overridden by user interaction
-      setBrandState('portal');
-    }
-  }, [router.pathname]);
+  const brand: BrandMode =
+    override && override.path === router.pathname
+      ? override.mode
+      : getRouteBrand(router.pathname);
 
   const setBrand = (mode: BrandMode) => {
-    setBrandState(mode);
+    setOverride({ path: router.pathname, mode });
   };
 
   const brandInfo = BRAND_CONFIG[brand];

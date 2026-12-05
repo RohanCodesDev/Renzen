@@ -144,6 +144,7 @@
   justify-content: center;
   align-items: center;
   padding: 1.5rem 0 2.5rem;
+  overflow: hidden;
 }
 
 .dividerImage {
@@ -153,8 +154,16 @@
   transform: scale(1.2); /* make it slightly larger/more visible */
 }
 
+@media (max-width: 1024px) {
+  .productGridExpanded {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
-  .productGrid {
+  .productGrid,
+  .productGridExpanded {
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
   }
 
@@ -164,7 +173,8 @@
 }
 
 @media (max-width: 480px) {
-  .productGrid {
+  .productGrid,
+  .productGridExpanded {
     grid-template-columns: 1fr;
   }
 }

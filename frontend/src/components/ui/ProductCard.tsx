@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function ProductCard({ product }: Props) {
-  const { addItem, openCart } = useCart();
+  const { addItem } = useCart();
   const { showToast } = useToast();
   const [added, setAdded] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);

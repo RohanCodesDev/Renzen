@@ -1,13 +1,22 @@
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { Leaf } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Leaf, Menu, X } from 'lucide-react';
 import styles from './Navbar.module.css';
 import { useCart } from '@/context/CartContext';
 
+const NAV_LINKS = [
+  { label: 'Teas', href: '/tea' },
+  { label: 'Coffees', href: '/coffees' },
+  { label: 'Organics', href: '/paramanna' },
+  { label: 'Renzen', href: '/renzen' },
+  { label: 'House', href: '/' },
+];
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { totalCount, openCart } = useCart();
-  const [prevCount, setPrevCount] = useState(totalCount);
+  const prevCountRef = useRef(totalCount);
   const [bump, setBump] = useState(false);
 
   useEffect(() => {
@@ -16,33 +25,31 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Trigger bump animation when count increases
   useEffect(() => {
-    if (totalCount > prevCount) {
-      setBump(true);
-      setTimeout(() => setBump(false), 400);
+    if (totalCount > prevCountRef.current) {
+      const startTimer = setTimeout(() => setBump(true), 0);
+      const endTimer = setTimeout(() => setBump(false), 400);
+      prevCountRef.current = totalCount;
+      return () => {
+        clearTimeout(startTimer);
+        clearTimeout(endTimer);
+      };
     }
-    setPrevCount(totalCount);
+    prevCountRef.current = totalCount;
   }, [totalCount]);
 
   return (
     <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
         {/* Logo */}
-        <Link href="/" className={styles.logo}>
+        <Link href="/renzen" className={styles.logo}>
           <span className={styles.logoLeaf}><Leaf size={24} color="var(--matcha)" /></span>
           <span className={styles.logoText}>Renzen</span>
         </Link>
 
-        {/* Nav Links */}
+        {/* Desktop Nav Links */}
         <ul className={`${styles.links} hide-mobile`}>
-          {[
-            { label: 'Teas', href: '/tea' },
-            { label: 'Coffees', href: '/coffees' },
-            { label: 'Organics', href: '/organics' },
-            { label: 'Bundles', href: '/bundles' },
-            { label: 'Journal', href: '/journal' },
-          ].map((item) => (
+          {NAV_LINKS.map((item) => (
             <li key={item.label}>
               <Link href={item.href} className={styles.link}>
                 {item.label}
@@ -53,21 +60,15 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className={styles.actions}>
-          <button className={styles.actionBtn} aria-label="Search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-          </button>
-
-          {/* Cart button with animated badge */}
           <button
+            type="button"
             className={styles.actionBtn}
             onClick={openCart}
             aria-label={`Open cart, ${totalCount} items`}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>
-              <path d="M16 10a4 4 0 0 1-8 0"/>
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
             </svg>
             {totalCount > 0 && (
               <span className={`${styles.cartBadge} ${bump ? styles.cartBump : ''}`}>
@@ -76,11 +77,36 @@ export default function Navbar() {
             )}
           </button>
 
-          <button className={`btn btn-primary hide-mobile ${styles.shopBtn}`}>
+          <Link href="/renzen#collection" className={`btn btn-primary hide-mobile ${styles.shopBtn}`}>
             Shop Now
+          </Link>
+
+          <button
+            type="button"
+            className={`${styles.actionBtn} hide-desktop`}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <div className={`${styles.mobileDrawer} hide-desktop`}>
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={styles.mobileLink}
+              onClick={() => setMobileOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
     </nav>
   );
 }

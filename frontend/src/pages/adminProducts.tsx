@@ -10,7 +10,7 @@ export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
   const { showToast } = useToast();
   const [isAddingNewSubCat, setIsAddingNewSubCat] = useState(false);
   const [isCategoryLocked, setIsCategoryLocked] = useState(false);
@@ -68,7 +68,7 @@ export default function AdminProducts() {
       } else {
         showToast('Failed to remove product.');
       }
-    } catch (error) {
+    } catch {
       showToast('Error occurred.');
     }
   };
@@ -106,7 +106,7 @@ export default function AdminProducts() {
           showToast('New product added successfully!');
         }
       }
-    } catch (error) {
+    } catch {
       showToast('Error saving product.');
     }
 
@@ -248,7 +248,7 @@ export default function AdminProducts() {
             
             <form onSubmit={handleLaunch} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--brown-dark)' }}>Product Name</label>
                   <input required type="text" className={styles.searchBar} style={{ width: '100%' }} value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
@@ -264,7 +264,7 @@ export default function AdminProducts() {
                 <input required type="text" className={styles.searchBar} style={{ width: '100%' }} value={formData.subtitle} onChange={e => setFormData({...formData, subtitle: e.target.value})} />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--brown-dark)' }}>Primary Category</label>
                   {isCategoryLocked ? (

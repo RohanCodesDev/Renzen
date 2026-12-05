@@ -4,10 +4,30 @@ import { Eye, CheckCircle, Truck, Filter, X } from 'lucide-react';
 import styles from '@/styles/Admin.module.css';
 import { useToast } from '@/context/ToastContext';
 
+interface OrderItem {
+  productName: string;
+  qty: number;
+  price: number;
+}
+
+interface OrderRecord {
+  id: string;
+  createdAt: string;
+  total: number;
+  paymentStatus?: string;
+  status: string;
+  customer?: {
+    name?: string;
+    email?: string;
+    address?: string;
+  };
+  items: OrderItem[];
+}
+
 export default function AdminOrders() {
   const { showToast } = useToast();
-  const [selectedOrder, setSelectedOrder] = useState<any>(null);
-  const [orders, setOrders] = useState<any[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -35,7 +55,7 @@ export default function AdminOrders() {
         setOrders(orders.map(o => o.id === id ? { ...o, status: newStatus } : o));
         showToast(`Order ${id.substring(0, 8)} marked as ${newStatus}!`);
       }
-    } catch (err) {
+    } catch {
       showToast('Failed to update status');
     }
   };
@@ -131,7 +151,7 @@ export default function AdminOrders() {
               <div>
                 <h3 style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--brown-mid)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>Items</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  {selectedOrder.items.map((item: any, idx: number) => (
+                  {selectedOrder.items.map((item, idx) => (
                     <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--brown-dark)', fontSize: '0.9rem' }}>
                       <span>{item.qty}x {item.productName}</span>
                       <span>₹{item.price}</span>

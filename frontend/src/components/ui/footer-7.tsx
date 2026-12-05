@@ -24,7 +24,7 @@ const defaultLinks: Footer7Link[] = [
 
 export const Footer7 = ({
   brandTitle = 'Paramanna',
-  brandHref = '/paramanno',
+  brandHref = '/paramanna',
   links = defaultLinks,
   copyright = `© ${new Date().getFullYear()} Paramanna Organic Foods`,
   onLinkClick,

@@ -2,6 +2,12 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
 import { sendOrderConfirmationEmail, sendAdminNotificationEmail } from '@/lib/email';
 
+interface OrderItemInput {
+  productName: string;
+  qty: number;
+  price: number;
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'GET') {
     try {
@@ -13,21 +19,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         orderBy: { createdAt: 'desc' }
       });
       return res.status(200).json(orders);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: 'Failed to fetch orders' });
     }
   }
 
   if (req.method === 'POST') {
     try {
-      const { customerName, customerEmail, customerAddress, total, items } = req.body;
-      
-      let customer = await prisma.customer.findUnique({ where: { email: customerEmail } });
+      const { customerName, customerEmail, customerAddress, total, items } = req.body as {
+        customerName?: string;
+        customerEmail?: string;
+        customerAddress?: string;
+        total: number;
+        items: OrderItemInput[];
+      };
+
+      const resolvedEmail = customerEmail || `guest_${Date.now()}@example.com`;
+      let customer = await prisma.customer.findUnique({ where: { email: resolvedEmail } });
       if (!customer) {
         customer = await prisma.customer.create({
           data: {
             name: customerName || 'Guest User',
-            email: customerEmail || `guest_${Date.now()}@example.com`,
+            email: resolvedEmail,
             address: customerAddress || 'N/A'
           }
         });
@@ -38,7 +51,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           customerId: customer.id,
           total: Number(total),
           items: {
-            create: items.map((item: any) => ({
+            create: items.map((item) => ({
               productName: item.productName,
               qty: item.qty,
               price: Number(item.price)
@@ -64,7 +77,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       sendAdminNotificationEmail('New Order Placed', `A new order (${order.id}) was placed by ${customer.name} for ₹${total}.`);
 
       return res.status(201).json(order);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: 'Failed to create order' });
     }
   }

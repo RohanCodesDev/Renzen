@@ -4,9 +4,9 @@
 
 .footerSection {
   background-color: #231B15;
-  color: #F7F3EB;
+  color: #FDFBF2;
   padding: 2.5rem 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .container {
@@ -25,12 +25,12 @@
 }
 
 .logoTitle {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.45rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-family: 'Urbanist', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #F7F3EB;
+  color: #FDFBF2;
   text-decoration: none;
   line-height: 1;
 }

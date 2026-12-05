@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Leaf, Sparkles, Sun, ShieldCheck, Heart, Coffee, Droplets } from 'lucide-react';
+import { ArrowRight, Leaf, Sparkles, Sun, ShieldCheck, Heart, Droplets } from 'lucide-react';
 import styles from './PortalEntrance.module.css';
 
 interface PortalEntranceProps {
@@ -116,7 +116,7 @@ export default function PortalEntrance({ showSplash = false }: PortalEntrancePro
         <div className={`${styles.brandCard} ${styles.paramannoCard}`}>
           <div className={styles.cardBg}>
             <Image
-              src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=1200&q=85"
+              src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=1200&q=85"
               alt="Raw Honey and Organic Harvest"
               fill
               className={styles.bgImage}
@@ -147,8 +147,8 @@ export default function PortalEntrance({ showSplash = false }: PortalEntrancePro
               <span>Artisanal Luxury • Vedic Roots • 100% Unadulterated</span>
             </div>
 
-            <Link href="/paramanno" className={`btn ${styles.enterBtnParamanno}`}>
-              Explore Paramanno Organic Foods <ArrowRight size={18} />
+            <Link href="/paramanna" className={`btn ${styles.enterBtnParamanno}`}>
+              Explore Paramanna Organic Foods <ArrowRight size={18} />
             </Link>
           </div>
         </div>

@@ -14,7 +14,7 @@ export default function ParamannaFooter({ onSelectCategory }: ParamannaFooterPro
   return (
     <Footer7
       brandTitle="Paramanna"
-      brandHref="/paramanno"
+      brandHref="/paramanna"
       links={[
         { name: 'Pantry', href: '#provisions' },
         { name: 'Heritage', href: '#heritage' },

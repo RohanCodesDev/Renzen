@@ -23,8 +23,8 @@
   align-items: center;
   gap: 0.42rem;
   padding: 0.46rem 0.78rem;
-  border-radius: 9999px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  border-radius: 6px;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -57,7 +57,7 @@
   top: 0;
   bottom: 0;
   z-index: 1;
-  border-radius: 9999px;
-  background-color: #EFE9DD;
+  border-radius: 6px;
+  background-color: #F6F2E4;
   pointer-events: none;
 }

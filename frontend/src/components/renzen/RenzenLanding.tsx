@@ -81,7 +81,7 @@ export default function RenzenLanding() {
               <span className={styles.navTagHash}>#</span>
               <strong className={styles.navTagName}>Coffees</strong>
             </button>
-            <Link href="/" className={styles.navCategoryTag}>
+            <Link href="/paramanna" className={styles.navCategoryTag}>
               <span className={styles.navTagHash}>#</span>
               <strong className={styles.navTagName}>Organics</strong>
             </Link>
@@ -98,7 +98,7 @@ export default function RenzenLanding() {
                 <span className={styles.cartCountBadge}>{totalCount}</span>
               )}
             </button>
-            <Link href="/" className={styles.navParamannaLink}>
+            <Link href="/paramanna" className={styles.navParamannaLink}>
               Paramanna Organics →
             </Link>
           </div>
@@ -123,7 +123,7 @@ export default function RenzenLanding() {
             <a href="#collection" className={styles.heroCta}>
               Shop Drops <ArrowRight size={16} />
             </a>
-            <Link href="/" className={styles.heroSecBtn}>
+            <Link href="/paramanna" className={styles.heroSecBtn}>
               Explore Organics
             </Link>
           </div>
@@ -272,7 +272,7 @@ export default function RenzenLanding() {
                 India.
               </p>
             </div>
-            <Link href="/" className={styles.calloutBtn}>
+            <Link href="/paramanna" className={styles.calloutBtn}>
               Visit Paramanna Organics <ArrowRight size={16} />
             </Link>
           </div>
@@ -304,10 +304,10 @@ export default function RenzenLanding() {
             <div>
               <h4 className={styles.footerColTitle}>The House</h4>
               <ul className={styles.footerLinks}>
-                <li><Link href="/" className={styles.footerLink}>Paramanna Organics</Link></li>
+                <li><Link href="/paramanna" className={styles.footerLink}>Paramanna Organics</Link></li>
                 <li><Link href="/tea" className={styles.footerLink}>Tea Atelier</Link></li>
                 <li><Link href="/coffees" className={styles.footerLink}>Coffee Atelier</Link></li>
-                <li><a href="#" className={styles.footerLink}>Purity Standards</a></li>
+                <li><Link href="/paramanna#heritage" className={styles.footerLink}>Purity Standards</Link></li>
               </ul>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -21,7 +22,7 @@ import { useMessages } from '@/context/MessagesContext';
 
 export default function AdminLayout({ children, title = "Admin Dashboard" }: { children: React.ReactNode, title?: string }) {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMessagesOpen, setIsMessagesOpen] = useState(false);
   const { queries, unreadCount, markAsRead } = useMessages();
@@ -162,9 +163,11 @@ export default function AdminLayout({ children, title = "Admin Dashboard" }: { c
               <button className={styles.iconBtn} onClick={() => alert('No new system notifications.')}>
                 <Bell size={18} />
               </button>
-              <img 
+              <Image 
                 src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80" 
                 alt="Admin Avatar" 
+                width={36}
+                height={36}
                 className={styles.profileAvatar} 
               />
             </div>

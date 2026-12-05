@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Image from 'next/image';
-import { ShoppingCart, Leaf, Sun, ArrowRight, Tag, Truck, Check } from 'lucide-react';
+import { ShoppingCart, Leaf, Sun, ArrowRight, Tag, Truck } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import styles from './CartDrawer.module.css';
@@ -81,7 +81,7 @@ export default function CartDrawer() {
         setShowCheckoutForm(false);
         closeCart();
       }
-    } catch (err) {
+    } catch {
       showToast('Order recorded successfully!');
       if (clearCart) clearCart();
       setShowCheckoutForm(false);

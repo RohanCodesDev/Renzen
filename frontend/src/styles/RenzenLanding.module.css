@@ -9,7 +9,7 @@
   background-color: #FAF7F2;
   color: #1A130F;
   font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ── 75% NAVBAR ──────────────────────────────────────────────── */
@@ -715,15 +715,17 @@
   .hero {
     grid-template-columns: 1fr;
     min-height: auto;
+    max-height: none;
   }
 
   .heroTextCol {
-    padding: 3rem 2rem;
+    padding: 2.5rem 1.5rem 3rem;
     order: 2;
   }
 
   .heroImageCol {
-    min-height: 45vh;
+    min-height: 36vh;
+    aspect-ratio: 16 / 10;
     order: 1;
   }
 
@@ -790,6 +792,16 @@
   }
 
   .navParamannaLink {
+    display: none;
+  }
+
+  .filterTabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .filterTabs::-webkit-scrollbar {
     display: none;
   }
 

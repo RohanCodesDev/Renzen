@@ -8,7 +8,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         orderBy: { createdAt: 'desc' }
       });
       return res.status(200).json(products);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: 'Failed to fetch products' });
     }
   }

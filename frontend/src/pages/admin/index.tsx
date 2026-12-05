@@ -4,9 +4,27 @@ import { ArrowUpRight, ArrowDownRight, MoreHorizontal, Calendar, Download, Filte
 import styles from '@/styles/Admin.module.css';
 import { useToast } from '@/context/ToastContext';
 
+interface AdminOrderItem {
+  productName: string;
+  qty: number;
+  price: number;
+}
+
+interface AdminOrder {
+  id: string;
+  createdAt: string;
+  total: number;
+  status: string;
+  customer?: {
+    name?: string;
+    email?: string;
+  };
+  items?: AdminOrderItem[];
+}
+
 export default function AdminDashboard() {
   const { showToast } = useToast();
-  const [orders, setOrders] = useState<any[]>([]);
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -36,7 +54,7 @@ export default function AdminDashboard() {
       <div className={styles.pageHeader}>
         <div>
           <h1 className={styles.pageTitle}>Dashboard</h1>
-          <p className={styles.pageSub}>Here's what's happening with your store today.</p>
+          <p className={styles.pageSub}>Here&apos;s what&apos;s happening with your store today.</p>
         </div>
         <div className={styles.headerActions}>
           <button className={styles.btnAdmin} onClick={() => showToast('Date filtering coming soon')}>

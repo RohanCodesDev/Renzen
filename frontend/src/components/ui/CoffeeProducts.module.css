@@ -151,11 +151,24 @@
   background: linear-gradient(90deg, transparent, rgba(90, 50, 20, 0.25) 20%, rgba(90, 50, 20, 0.25) 80%, transparent);
 }
 
+@media (max-width: 1024px) {
+  .productGridExpanded {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
-  .productGrid { gap: 1.5rem; }
+  .productGrid,
+  .productGridExpanded {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
   .categoryTitle { font-size: 1.75rem; }
 }
 
 @media (max-width: 480px) {
-  .productGrid { grid-template-columns: 1fr; }
+  .productGrid,
+  .productGridExpanded {
+    grid-template-columns: 1fr;
+  }
 }

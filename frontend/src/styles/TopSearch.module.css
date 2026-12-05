@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
-   PARAMANNA HEADER — Floating Rounded Editorial Navbar
-   Canvas: #F7F3EB | Ink: #231B15 | Accent: #A65229 | Border: #DFD7C8
+   PARAMANNA HEADER — Floating 6px Editorial Navbar
+   Headings: Urbanist | Subheadings & Body: Product Sans
    ═══════════════════════════════════════════════════════════════ */
 
 .headerWrapper {
@@ -16,19 +16,19 @@
   pointer-events: auto;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 0 1.35rem;
-  border-radius: 16px;
-  background: rgba(247, 243, 235, 0.86);
+  padding: 0 1.25rem;
+  border-radius: 6px;
+  background: rgba(253, 251, 242, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(223, 215, 200, 0.9);
+  border: 1px solid rgba(232, 225, 207, 0.95);
   box-shadow: 0 6px 24px rgba(35, 27, 21, 0.05);
   transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .floatingBarScrolled {
-  background: rgba(247, 243, 235, 0.94);
-  border-color: #DFD7C8;
+  background: rgba(253, 251, 242, 0.95);
+  border-color: #E8E1CF;
   box-shadow: 0 10px 30px rgba(35, 27, 21, 0.09);
 }
 
@@ -52,9 +52,9 @@
 }
 
 .wordmark {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.32rem, 1.95vw, 1.62rem);
-  font-weight: 600;
+  font-family: 'Urbanist', sans-serif;
+  font-size: clamp(1.22rem, 1.75vw, 1.5rem);
+  font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #231B15;
@@ -68,7 +68,7 @@
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .utilityBtn {
@@ -77,9 +77,9 @@
   gap: 0.42rem;
   background: transparent;
   border: none;
-  border-radius: 9999px;
+  border-radius: 6px;
   padding: 0.46rem 0.8rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -93,7 +93,7 @@
 .utilityBtn:hover,
 .utilityBtnActive {
   color: #231B15;
-  background: #EFE9DD;
+  background: #F6F2E4;
 }
 
 .bagBtn {
@@ -101,11 +101,11 @@
   align-items: center;
   gap: 0.42rem;
   background: #231B15;
-  color: #F7F3EB;
+  color: #FDFBF2;
   border: none;
-  border-radius: 9999px;
+  border-radius: 6px;
   padding: 0.48rem 0.95rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.71rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -121,7 +121,7 @@
 
 /* ── EXPANDABLE MINIMAL BOTTOM-BORDERED SEARCH BAR ─────────── */
 .searchDrawer {
-  border-top: 1px solid #DFD7C8;
+  border-top: 1px solid #E8E1CF;
   padding: 0.9rem 0 1.15rem;
 }
 
@@ -145,7 +145,7 @@
   background: transparent;
   border: none;
   outline: none;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.88rem;
   color: #231B15;
   padding: 0.2rem 0;
@@ -158,7 +158,7 @@
 .clearBtn {
   background: none;
   border: none;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -184,8 +184,8 @@
   align-items: baseline;
   justify-content: space-between;
   padding: 0.42rem 0;
-  border-bottom: 1px solid #DFD7C8;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  border-bottom: 1px solid #E8E1CF;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.82rem;
   color: #231B15;
   text-decoration: none;
@@ -224,9 +224,9 @@
   gap: 0.4rem;
   background: transparent;
   border: none;
-  border-radius: 9999px;
+  border-radius: 6px;
   padding: 0.42rem 0.7rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -236,11 +236,11 @@
 }
 
 .mobileMenuBtn:hover {
-  background: #EFE9DD;
+  background: #F6F2E4;
 }
 
 .mobileNavPanel {
-  border-top: 1px solid #DFD7C8;
+  border-top: 1px solid #E8E1CF;
   padding: 1rem 0 1.25rem;
   display: flex;
   flex-direction: column;
@@ -251,7 +251,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Product Sans', sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -273,11 +273,24 @@
 
   .floatingBar {
     padding: 0 1rem;
-    border-radius: 14px;
+    border-radius: 6px;
   }
 
   .headerRow {
     height: 60px;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+  }
+
+  .wordmark {
+    font-size: clamp(1.02rem, 4.2vw, 1.32rem);
+    letter-spacing: 0.16em;
+  }
+
+  .bagBtn {
+    padding: 0.42rem 0.75rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
   }
 
   .navWrap {
