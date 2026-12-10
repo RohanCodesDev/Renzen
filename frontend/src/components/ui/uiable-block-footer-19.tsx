@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight, Globe, Mail } from 'lucide-react';
+import FadeInSection from './FadeInSection';
 import styles from './Footer19.module.css';
 
 export interface Footer19Link {
@@ -54,7 +55,7 @@ export default function Footer19({
       </div>
       <div className={styles.topGlow} aria-hidden="true" />
 
-      <div className={styles.container}>
+      <FadeInSection className={styles.container}>
         <div className={styles.mainGrid}>
           <div className={styles.brandCol}>
             <Link href={brandHref} className={styles.brandLockup}>
@@ -133,7 +134,7 @@ export default function Footer19({
           <p className={styles.copyright}>{copyright}</p>
           <p className={styles.tagline}>{tagline}</p>
         </div>
-      </div>
+      </FadeInSection>
     </footer>
   );
 }

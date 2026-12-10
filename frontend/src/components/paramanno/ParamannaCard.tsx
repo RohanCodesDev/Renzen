@@ -54,6 +54,7 @@ export default function ParamannaCard({ product }: ParamannaCardProps) {
           alt={product.name}
           fill
           sizes="(max-width: 560px) 50vw, (max-width: 900px) 50vw, 30vw"
+          loading="lazy"
           className={styles.productImg}
         />
 

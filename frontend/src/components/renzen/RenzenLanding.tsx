@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
@@ -22,8 +23,10 @@ import { useChecklist } from '@/context/ChecklistContext';
 import { useToast } from '@/context/ToastContext';
 import { SlideNav } from '@/components/ui/slide-nav';
 import Dock, { type DockItem } from '@/components/ui/dock';
-import Footer19 from '@/components/ui/uiable-block-footer-19';
+import FadeInSection from '@/components/ui/FadeInSection';
 import styles from '@/styles/RenzenLanding.module.css';
+
+const Footer19 = dynamic(() => import('@/components/ui/uiable-block-footer-19'));
 
 const HERO_BENTO_ITEMS = [
   {
@@ -584,12 +587,12 @@ export default function RenzenLanding() {
         {/* ── 2. SHOP BY CATEGORY (6 EQUAL-WIDTH CARDS, SINGLE ROW) */}
         <section id="categories" className={styles.shopCategoriesSection}>
           <div className={styles.container}>
-            <div className={styles.sectionHeader}>
+            <FadeInSection className={styles.sectionHeader}>
               <h2 className={styles.sectionHeading}>Shop by Category</h2>
               <p className={styles.sectionSubtitle}>
                 Explore single-estate teas, specialty coffees, and ceremonial matcha by brew craft.
               </p>
-            </div>
+            </FadeInSection>
 
             <div className={styles.categorySingleRow}>
               {CATEGORY_CARDS.map((cat, idx) => (
@@ -613,6 +616,7 @@ export default function RenzenLanding() {
                           alt={cat.title}
                           fill
                           sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                          loading="lazy"
                           className={styles.catRowImg}
                         />
                       </div>
@@ -633,6 +637,7 @@ export default function RenzenLanding() {
                           alt={cat.title}
                           fill
                           sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                          loading="lazy"
                           className={styles.catRowImg}
                         />
                       </div>
@@ -648,7 +653,7 @@ export default function RenzenLanding() {
         {/* ── 3. THE COLLECTION (CENTERED DOCK + EDITORIAL CARDS) ── */}
         <section id="collection" className={styles.collectionSection}>
           <div className={styles.container}>
-            <div className={styles.collectionHeaderRow}>
+            <FadeInSection className={styles.collectionHeaderRow}>
               <h2 className={styles.sectionHeading}>The Collection</h2>
               <p className={styles.sectionSubtitle}>
                 Filter through first-flush loose leaves, ceremonial matcha, and micro-lot roasts.
@@ -671,10 +676,10 @@ export default function RenzenLanding() {
                   </button>
                 </div>
               ) : null}
-            </div>
+            </FadeInSection>
 
             {filteredProducts.length > 0 ? (
-              <div className={styles.productGrid}>
+              <FadeInSection delay={0.06} className={styles.productGrid}>
                 <AnimatePresence mode="popLayout">
                   {filteredProducts.map((prod) => {
                     const weight = PRODUCT_WEIGHTS[prod.id] ?? '100 g';
@@ -698,6 +703,7 @@ export default function RenzenLanding() {
                               alt={prod.name}
                               fill
                               sizes="(max-width: 560px) 50vw, (max-width: 900px) 50vw, 30vw"
+                              loading="lazy"
                               className={styles.productImg}
                             />
 
@@ -754,7 +760,7 @@ export default function RenzenLanding() {
                     );
                   })}
                 </AnimatePresence>
-              </div>
+              </FadeInSection>
             ) : (
               <div className={styles.emptyFilterState}>
                 <p>No brews matched your current filter.</p>
@@ -798,13 +804,14 @@ export default function RenzenLanding() {
                     alt={item.alt}
                     fill
                     sizes={item.sizes}
+                    loading="lazy"
                     className={styles.bentoImg}
                   />
                 </Link>
               ))}
             </motion.div>
 
-            <div className={styles.paramannaContentCol}>
+            <FadeInSection className={styles.paramannaContentCol} delay={0.08}>
               <h2 className={styles.paramannaLeadTitle}>
                 Looking For Organic Pantry?
                 <br />
@@ -821,7 +828,7 @@ export default function RenzenLanding() {
                   Explore Paramanna <ArrowRight size={15} strokeWidth={1.6} />
                 </Link>
               </div>
-            </div>
+            </FadeInSection>
           </div>
         </section>
       </main>

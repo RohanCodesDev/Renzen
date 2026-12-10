@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import FadeInSection from '@/components/ui/FadeInSection';
 import styles from '@/styles/ParamannaHome.module.css';
 
 const RENZEN_BENTO_ITEMS = [
@@ -67,6 +68,7 @@ export default function RenzenBanner() {
                 alt={item.alt}
                 fill
                 sizes={item.sizes}
+                loading="lazy"
                 className={styles.bentoImg}
               />
             </Link>
@@ -74,7 +76,7 @@ export default function RenzenBanner() {
         </motion.div>
 
         {/* Right: Editorial Statement, Generic Description & Single Action */}
-        <div className={styles.renzenContentCol}>
+        <FadeInSection className={styles.renzenContentCol} delay={0.08}>
           <h2 className={styles.renzenLeadTitle}>
             Looking For Teas or Coffees?
             <br />
@@ -92,7 +94,7 @@ export default function RenzenBanner() {
               Explore Renzen <ArrowRight size={15} strokeWidth={1.6} />
             </Link>
           </div>
-        </div>
+        </FadeInSection>
       </div>
     </section>
   );

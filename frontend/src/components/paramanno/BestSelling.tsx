@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
+import FadeInSection from '@/components/ui/FadeInSection';
 import ParamannaCard, { type ParamannaProvision } from './ParamannaCard';
 import PantryCategoryDock from './PantryCategoryDock';
 import styles from '@/styles/ParamannaHome.module.css';
@@ -119,7 +120,7 @@ export default function BestSelling({
   return (
     <section id="provisions" className={styles.bestSellingSection}>
       <div className={styles.container}>
-        <div className={styles.pantryHeaderRow}>
+        <FadeInSection className={styles.pantryHeaderRow}>
           <h2 className={styles.sectionHeading}>
             Our <span className={styles.headingAccent}>Pantry</span>
           </h2>
@@ -147,10 +148,10 @@ export default function BestSelling({
               </button>
             </div>
           ) : null}
-        </div>
+        </FadeInSection>
 
         {filteredProducts.length > 0 ? (
-          <div className={styles.productGrid}>
+          <FadeInSection delay={0.06} className={styles.productGrid}>
             <AnimatePresence mode="popLayout">
               {filteredProducts.map((prod) => (
                 <motion.div
@@ -166,7 +167,7 @@ export default function BestSelling({
                 </motion.div>
               ))}
             </AnimatePresence>
-          </div>
+          </FadeInSection>
         ) : (
           <div className={styles.emptyFilterState}>
             <p>No provisions matched your current filter.</p>

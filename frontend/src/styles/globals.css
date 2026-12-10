@@ -72,10 +72,32 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: smooth !important;
+  scroll-padding-top: 84px;
+  overscroll-behavior-y: contain;
   font-size: 16px;
   font-family: var(--font-body);
   overflow-x: clip;
+}
+
+[id] {
+  scroll-margin-top: 84px;
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-top: 72px;
+  }
+
+  [id] {
+    scroll-margin-top: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
 }
 
 body {

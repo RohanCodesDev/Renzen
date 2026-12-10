@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { EASE_EDITORIAL } from '@/lib/motion';
+import FadeInSection from '@/components/ui/FadeInSection';
 import styles from '@/styles/ParamannaHome.module.css';
 
 interface ShopByCategoriesProps {
@@ -50,14 +51,14 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
   return (
     <section id="categories" className={styles.shopCategoriesSection}>
       <div className={styles.container}>
-        <div className={styles.sectionHeader}>
+        <FadeInSection className={styles.sectionHeader}>
           <h2 className={styles.sectionHeading}>
             Shop by <span className={styles.headingAccent}>Category</span>
           </h2>
           <p className={styles.sectionSubtitle}>
             Explore pure pantry essentials organized by daily culinary craft.
           </p>
-        </div>
+        </FadeInSection>
 
         <div className={styles.categorySingleRow}>
           {CATEGORY_CARDS.map((cat, idx) => (
@@ -81,6 +82,7 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
                       alt={cat.title}
                       fill
                       sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                      loading="lazy"
                       className={styles.catRowImg}
                     />
                   </div>
@@ -98,6 +100,7 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
                       alt={cat.title}
                       fill
                       sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                      loading="lazy"
                       className={styles.catRowImg}
                     />
                   </div>

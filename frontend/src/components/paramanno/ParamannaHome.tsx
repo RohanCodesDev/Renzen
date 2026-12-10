@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import TopSearch from './TopSearch';
 import HeroSection from './HeroSection';
 import TrustStrip from './TrustStrip';
-import ShopByCategories from './ShopByCategories';
-import BestSelling from './BestSelling';
-import RenzenBanner from './RenzenBanner';
-import ParamannaFooter from './ParamannaFooter';
 import styles from '@/styles/ParamannaHome.module.css';
+
+const ShopByCategories = dynamic(() => import('./ShopByCategories'));
+const BestSelling = dynamic(() => import('./BestSelling'));
+const RenzenBanner = dynamic(() => import('./RenzenBanner'));
+const ParamannaFooter = dynamic(() => import('./ParamannaFooter'));
 
 export default function ParamannaHome() {
   const [activeCategory, setActiveCategory] = useState<string>('All');
