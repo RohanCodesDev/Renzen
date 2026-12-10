@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { ShoppingCart, Leaf, Sun, ArrowRight, Tag, Truck } from 'lucide-react';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import styles from './CartDrawer.module.css';
@@ -157,8 +159,18 @@ export default function CartDrawer() {
               </button>
             </div>
           ) : (
-            items.map(({ product, quantity }) => (
-              <div key={product.id} className={styles.item}>
+            items.map(({ product, quantity }, idx) => (
+              <motion.div
+                key={product.id}
+                className={styles.item}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: isOpen ? 1 : 0, x: isOpen ? 0 : 14 }}
+                transition={{
+                  duration: 0.3,
+                  delay: isOpen ? idx * 0.04 : 0,
+                  ease: EASE_EDITORIAL,
+                }}
+              >
                 <div className={styles.itemImg}>
                   <Image
                     src={product.image}
@@ -211,7 +223,7 @@ export default function CartDrawer() {
                     </svg>
                   </button>
                 </div>
-              </div>
+              </motion.div>
             ))
           )}
         </div>

@@ -1,5 +1,7 @@
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { ListChecks, ShoppingCart, Trash2, X } from 'lucide-react';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import { useChecklist } from '@/context/ChecklistContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
@@ -63,8 +65,18 @@ export default function ChecklistDrawer() {
               </p>
             </div>
           ) : (
-            items.map((item) => (
-              <div key={item.id} className={styles.item}>
+            items.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                className={styles.item}
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: isOpen ? 1 : 0, x: isOpen ? 0 : 14 }}
+                transition={{
+                  duration: 0.3,
+                  delay: isOpen ? idx * 0.04 : 0,
+                  ease: EASE_EDITORIAL,
+                }}
+              >
                 <div className={styles.itemImg}>
                   <Image
                     src={item.image}
@@ -100,7 +112,7 @@ export default function ChecklistDrawer() {
                     <Trash2 size={14} strokeWidth={1.7} />
                   </button>
                 </div>
-              </div>
+              </motion.div>
             ))
           )}
         </div>

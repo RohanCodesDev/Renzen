@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   Bookmark,
@@ -14,6 +15,7 @@ import {
   Sprout,
   X,
 } from 'lucide-react';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import { RENZEN_PRODUCTS } from '@/data';
 import { useCart } from '@/context/CartContext';
 import { useChecklist } from '@/context/ChecklistContext';
@@ -173,20 +175,36 @@ export default function RenzenLanding() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [addedId, setAddedId] = useState<number | null>(null);
+  const [cartPulseKey, setCartPulseKey] = useState(0);
 
   const headerRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sisterSectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sisterSectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const paramannaParallaxY = useTransform(scrollYProgress, [0, 1], [-12, 12]);
 
   const { totalCount, openCart, addItem } = useCart();
+  const prevCountRef = useRef(totalCount);
   const { totalCount: checklistCount, openChecklist, isInChecklist, toggleItem } = useChecklist();
   const { showToast } = useToast();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (totalCount > prevCountRef.current) {
+      setCartPulseKey((k) => k + 1);
+    }
+    prevCountRef.current = totalCount;
+  }, [totalCount]);
 
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
@@ -246,7 +264,7 @@ export default function RenzenLanding() {
     showToast(`${prod.name} added to cart`, <ShoppingCart size={15} color="#385E38" />);
     setTimeout(() => {
       setAddedId((curr) => (curr === prod.id ? null : curr));
-    }, 1500);
+    }, 1200);
   };
 
   const handleToggleChecklist = (prod: (typeof RENZEN_PRODUCTS)[number]) => {
@@ -317,14 +335,19 @@ export default function RenzenLanding() {
                 )}
               </button>
 
-              <button
+              <motion.button
+                key={cartPulseKey}
                 type="button"
                 className={styles.cartBtn}
                 onClick={openCart}
+                initial={cartPulseKey > 0 ? { scale: 1.09 } : false}
+                animate={{ scale: 1 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
               >
                 <ShoppingCart size={13} strokeWidth={1.6} />
                 <span>Cart ({totalCount})</span>
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
@@ -449,34 +472,73 @@ export default function RenzenLanding() {
             <div className={styles.heroSplit}>
               <div className={styles.heroContentCol}>
                 <h1 className={styles.heroTitle}>
-                  Artisanal <em className={styles.heroTitleItalic}>Teas</em> &amp;
-                  <br />
-                  Single-Origin <em className={styles.heroTitleItalic}>Coffees</em>.
+                  <span className={styles.headlineMask}>
+                    <motion.span
+                      className={styles.headlineLineInner}
+                      initial={{ y: '100%' }}
+                      animate={{ y: '0%' }}
+                      transition={{ duration: 0.6, delay: 0, ease: EASE_EDITORIAL }}
+                    >
+                      Artisanal <em className={styles.heroTitleItalic}>Teas</em> &amp;
+                    </motion.span>
+                  </span>
+                  <span className={styles.headlineMask}>
+                    <motion.span
+                      className={styles.headlineLineInner}
+                      initial={{ y: '100%' }}
+                      animate={{ y: '0%' }}
+                      transition={{ duration: 0.6, delay: 0.08, ease: EASE_EDITORIAL }}
+                    >
+                      Single-Origin <em className={styles.heroTitleItalic}>Coffees</em>.
+                    </motion.span>
+                  </span>
                 </h1>
 
-                <p className={styles.heroSubtext}>
+                <motion.p
+                  className={styles.heroSubtext}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.16, ease: EASE_EDITORIAL }}
+                >
                   Mindfully plucked first flushes from Darjeeling, shade-grown
                   ceremonial Uji matcha, and small-batch estate roasts crafted
                   for pure clarity of taste.
-                </p>
+                </motion.p>
 
-                <div className={styles.heroCtasRow}>
+                <motion.div
+                  className={styles.heroCtasRow}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.22, ease: EASE_EDITORIAL }}
+                >
                   <a href="#collection" className={styles.heroPrimaryBtn}>
-                    Explore Collection <ArrowRight size={15} strokeWidth={1.6} />
+                    <span>Explore Collection</span>
+                    <ArrowRight
+                      size={15}
+                      strokeWidth={1.6}
+                      className={styles.heroPrimaryArrow}
+                    />
                   </a>
                   <a href="#categories" className={styles.heroSecondaryBtn}>
                     Browse Categories
                   </a>
-                </div>
+                </motion.div>
               </div>
 
               <div className={styles.heroBento} aria-label="Featured Renzen Brews">
-                {HERO_BENTO_ITEMS.map((item) => (
-                  <a
+                {HERO_BENTO_ITEMS.map((item, idx) => (
+                  <motion.a
                     key={item.alt}
                     href="#collection"
                     className={`${styles.bentoTile} ${item.tileClass}`}
                     title={item.alt}
+                    initial={{ opacity: 0, scale: 1.06 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.12 + idx * 0.06,
+                      ease: EASE_EDITORIAL,
+                    }}
                   >
                     <Image
                       src={item.src}
@@ -486,7 +548,7 @@ export default function RenzenLanding() {
                       className={styles.bentoImg}
                       priority={item.priority}
                     />
-                  </a>
+                  </motion.a>
                 ))}
               </div>
             </div>
@@ -530,43 +592,55 @@ export default function RenzenLanding() {
             </div>
 
             <div className={styles.categorySingleRow}>
-              {CATEGORY_CARDS.map((cat) =>
-                cat.href ? (
-                  <Link key={cat.title} href={cat.href} className={styles.catRowCard}>
-                    <div className={styles.catRowImgWrap}>
-                      <Image
-                        src={cat.image}
-                        alt={cat.title}
-                        fill
-                        sizes="(max-width: 1080px) 180px, 16vw"
-                        className={styles.catRowImg}
-                      />
-                    </div>
-                    <span className={styles.catRowLabel}>{cat.title}</span>
-                  </Link>
-                ) : (
-                  <button
-                    key={cat.title}
-                    type="button"
-                    onClick={() => {
-                      setActiveFilter(cat.filter ?? 'All');
-                      document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className={styles.catRowCard}
-                  >
-                    <div className={styles.catRowImgWrap}>
-                      <Image
-                        src={cat.image}
-                        alt={cat.title}
-                        fill
-                        sizes="(max-width: 1080px) 180px, 16vw"
-                        className={styles.catRowImg}
-                      />
-                    </div>
-                    <span className={styles.catRowLabel}>{cat.title}</span>
-                  </button>
-                )
-              )}
+              {CATEGORY_CARDS.map((cat, idx) => (
+                <motion.div
+                  key={cat.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.48,
+                    delay: idx * 0.05,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  className={styles.catRowMotionWrap}
+                >
+                  {cat.href ? (
+                    <Link href={cat.href} className={styles.catRowCard}>
+                      <div className={styles.catRowImgWrap}>
+                        <Image
+                          src={cat.image}
+                          alt={cat.title}
+                          fill
+                          sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                          className={styles.catRowImg}
+                        />
+                      </div>
+                      <span className={styles.catRowLabel}>{cat.title}</span>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveFilter(cat.filter ?? 'All');
+                        document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className={styles.catRowCard}
+                    >
+                      <div className={styles.catRowImgWrap}>
+                        <Image
+                          src={cat.image}
+                          alt={cat.title}
+                          fill
+                          sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                          className={styles.catRowImg}
+                        />
+                      </div>
+                      <span className={styles.catRowLabel}>{cat.title}</span>
+                    </button>
+                  )}
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
@@ -601,71 +675,85 @@ export default function RenzenLanding() {
 
             {filteredProducts.length > 0 ? (
               <div className={styles.productGrid}>
-                {filteredProducts.map((prod) => {
-                  const weight = PRODUCT_WEIGHTS[prod.id] ?? '100 g';
-                  const checklisted = isInChecklist(prod.id);
-                  const isAdded = addedId === prod.id;
+                <AnimatePresence mode="popLayout">
+                  {filteredProducts.map((prod) => {
+                    const weight = PRODUCT_WEIGHTS[prod.id] ?? '100 g';
+                    const checklisted = isInChecklist(prod.id);
+                    const isAdded = addedId === prod.id;
 
-                  return (
-                    <article key={prod.id} className={styles.productCard}>
-                      <div className={styles.productImgBox}>
-                        <Image
-                          src={prod.image}
-                          alt={prod.name}
-                          fill
-                          sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 30vw"
-                          className={styles.productImg}
-                        />
-
-                        <button
-                          type="button"
-                          className={`${styles.cardHeartBtn} ${
-                            checklisted ? styles.cardHeartBtnActive : ''
-                          }`}
-                          onClick={() => handleToggleChecklist(prod)}
-                          aria-label={
-                            checklisted
-                              ? `Remove ${prod.name} from checklist`
-                              : `Save ${prod.name} to checklist`
-                          }
-                          title={checklisted ? 'Saved in Checklist' : 'Save to Checklist'}
-                          aria-pressed={checklisted}
-                        >
-                          <Heart
-                            size={15}
-                            strokeWidth={1.8}
-                            fill={checklisted ? 'currentColor' : 'none'}
-                          />
-                        </button>
-                      </div>
-
-                      <h3 className={styles.productNameLine}>
-                        <strong className={styles.productNameBold}>{prod.name}</strong>
-                        <span className={styles.productQtyBracket}>{` (${weight})`}</span>
-                      </h3>
-
-                      <p className={styles.productPriceLine}>
-                        {`₹${prod.price.toLocaleString('en-IN')}`}
-                      </p>
-
-                      <button
-                        type="button"
-                        className={`${styles.cardActionBtn} ${styles.addToCartBtn} ${
-                          isAdded ? styles.addToCartBtnAdded : ''
-                        }`}
-                        onClick={() => handleAddToCart(prod)}
+                    return (
+                      <motion.div
+                        key={prod.id}
+                        layout
+                        initial={{ opacity: 0, scale: 0.97 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                        className={styles.productCardMotionWrap}
                       >
-                        {isAdded ? (
-                          <>
-                            <Check size={13} strokeWidth={2.2} /> Added to Cart
-                          </>
-                        ) : (
-                          'Add to Cart'
-                        )}
-                      </button>
-                    </article>
-                  );
-                })}
+                        <article className={styles.productCard}>
+                          <div className={styles.productImgBox}>
+                            <Image
+                              src={prod.image}
+                              alt={prod.name}
+                              fill
+                              sizes="(max-width: 560px) 50vw, (max-width: 900px) 50vw, 30vw"
+                              className={styles.productImg}
+                            />
+
+                            <button
+                              type="button"
+                              className={`${styles.cardHeartBtn} ${
+                                checklisted ? styles.cardHeartBtnActive : ''
+                              }`}
+                              onClick={() => handleToggleChecklist(prod)}
+                              aria-label={
+                                checklisted
+                                  ? `Remove ${prod.name} from checklist`
+                                  : `Save ${prod.name} to checklist`
+                              }
+                              title={checklisted ? 'Saved in Checklist' : 'Save to Checklist'}
+                              aria-pressed={checklisted}
+                            >
+                              <Heart
+                                size={15}
+                                strokeWidth={1.8}
+                                fill={checklisted ? 'currentColor' : 'none'}
+                              />
+                            </button>
+                          </div>
+
+                          <h3 className={styles.productNameLine}>
+                            <strong className={styles.productNameBold}>{prod.name}</strong>
+                            <span className={styles.productQtyBracket}>{` (${weight})`}</span>
+                          </h3>
+
+                          <p className={styles.productPriceLine}>
+                            {`₹${prod.price.toLocaleString('en-IN')}`}
+                          </p>
+
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.97 }}
+                            transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+                            className={`${styles.cardActionBtn} ${styles.addToCartBtn} ${
+                              isAdded ? styles.addToCartBtnAdded : ''
+                            }`}
+                            onClick={() => handleAddToCart(prod)}
+                          >
+                            {isAdded ? (
+                              <>
+                                Added <Check size={13} strokeWidth={2.2} />
+                              </>
+                            ) : (
+                              'Add to Cart'
+                            )}
+                          </motion.button>
+                        </article>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
               </div>
             ) : (
               <div className={styles.emptyFilterState}>
@@ -691,9 +779,13 @@ export default function RenzenLanding() {
         </section>
 
         {/* ── 4. SISTER ATELIER PARAMANNA MIRRORED BENTO SPLIT ──── */}
-        <section className={styles.paramannaBannerSection}>
+        <section ref={sisterSectionRef} className={styles.paramannaBannerSection}>
           <div className={styles.paramannaSplit}>
-            <div className={styles.heroBento} aria-label="Featured Paramanna Organic Pantry">
+            <motion.div
+              style={{ y: paramannaParallaxY }}
+              className={styles.heroBento}
+              aria-label="Featured Paramanna Organic Pantry"
+            >
               {PARAMANNA_BENTO_ITEMS.map((item) => (
                 <Link
                   key={item.alt}
@@ -710,7 +802,7 @@ export default function RenzenLanding() {
                   />
                 </Link>
               ))}
-            </div>
+            </motion.div>
 
             <div className={styles.paramannaContentCol}>
               <h2 className={styles.paramannaLeadTitle}>

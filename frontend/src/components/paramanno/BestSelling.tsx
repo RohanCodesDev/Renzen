@@ -1,4 +1,6 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import ParamannaCard, { type ParamannaProvision } from './ParamannaCard';
 import PantryCategoryDock from './PantryCategoryDock';
 import styles from '@/styles/ParamannaHome.module.css';
@@ -71,9 +73,19 @@ const PROVISIONS: ParamannaProvision[] = [
     image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=800&q=85',
     category: 'Spices',
   },
+  {
+    id: 307,
+    brand: 'paramanno',
+    name: 'Heirloom Foxtail Millet',
+    subtitle: 'Unpolished ancient grain dryland-farmed without synthetic inputs',
+    price: 290,
+    weight: '500 g',
+    image: 'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=800&q=80',
+    category: 'Millets',
+  },
 ];
 
-const CORE_CATEGORIES = ['Ghee', 'Honey', 'Seeds', 'Spices'];
+const CORE_CATEGORIES = ['Seeds', 'Ghee', 'Honey', 'Millets', 'Spices'];
 
 export default function BestSelling({
   activeCategory,
@@ -139,9 +151,21 @@ export default function BestSelling({
 
         {filteredProducts.length > 0 ? (
           <div className={styles.productGrid}>
-            {filteredProducts.map((prod) => (
-              <ParamannaCard key={prod.id} product={prod} />
-            ))}
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((prod) => (
+                <motion.div
+                  key={prod.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                  className={styles.productCardMotionWrap}
+                >
+                  <ParamannaCard product={prod} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         ) : (
           <div className={styles.emptyFilterState}>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { Check, Heart, ShoppingCart } from 'lucide-react';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import { useCart } from '@/context/CartContext';
 import { useChecklist } from '@/context/ChecklistContext';
 import { useToast } from '@/context/ToastContext';
@@ -29,7 +31,7 @@ export default function ParamannaCard({ product }: ParamannaCardProps) {
     showToast(`${product.name} added to cart`, <ShoppingCart size={15} color="#9A5618" />);
     setTimeout(() => {
       setJustAddedToCart(false);
-    }, 1500);
+    }, 1200);
   };
 
   const handleToggleChecklist = () => {
@@ -51,7 +53,7 @@ export default function ParamannaCard({ product }: ParamannaCardProps) {
           src={product.image}
           alt={product.name}
           fill
-          sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 30vw"
+          sizes="(max-width: 560px) 50vw, (max-width: 900px) 50vw, 30vw"
           className={styles.productImg}
         />
 
@@ -80,8 +82,10 @@ export default function ParamannaCard({ product }: ParamannaCardProps) {
         {`₹${product.price.toLocaleString('en-IN')}`}
       </p>
 
-      <button
+      <motion.button
         type="button"
+        whileTap={{ scale: 0.97 }}
+        transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
         className={`${styles.cardActionBtn} ${styles.addToCartBtn} ${
           justAddedToCart ? styles.addToCartBtnAdded : ''
         }`}
@@ -89,12 +93,12 @@ export default function ParamannaCard({ product }: ParamannaCardProps) {
       >
         {justAddedToCart ? (
           <>
-            <Check size={13} strokeWidth={2.2} /> Added to Cart
+            Added <Check size={13} strokeWidth={2.2} />
           </>
         ) : (
           'Add to Cart'
         )}
-      </button>
+      </motion.button>
     </article>
   );
 }

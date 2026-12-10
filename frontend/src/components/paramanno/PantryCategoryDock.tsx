@@ -7,9 +7,10 @@ interface PantryCategoryDockProps {
 
 const PANTRY_DOCK_CATEGORIES = [
   { label: 'All', value: 'All' },
+  { label: 'Seeds', value: 'Seeds' },
   { label: 'Ghee', value: 'Ghee' },
   { label: 'Honey', value: 'Honey' },
-  { label: 'Seeds', value: 'Seeds' },
+  { label: 'Millets', value: 'Millets' },
   { label: 'Spices', value: 'Spices' },
   { label: 'Others', value: 'Others' },
 ];
@@ -18,7 +19,7 @@ export default function PantryCategoryDock({
   activeCategory,
   onSelectCategory,
 }: PantryCategoryDockProps) {
-  const dockActive = ['All', 'Ghee', 'Honey', 'Seeds', 'Spices'].includes(activeCategory)
+  const dockActive = ['All', 'Seeds', 'Ghee', 'Honey', 'Millets', 'Spices'].includes(activeCategory)
     ? activeCategory
     : 'Others';
 

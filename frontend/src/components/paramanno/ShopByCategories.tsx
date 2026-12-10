@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import styles from '@/styles/ParamannaHome.module.css';
 
 interface ShopByCategoriesProps {
@@ -58,40 +60,52 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
         </div>
 
         <div className={styles.categorySingleRow}>
-          {CATEGORY_CARDS.map((cat) =>
-            cat.href ? (
-              <Link key={cat.title} href={cat.href} className={styles.catRowCard}>
-                <div className={styles.catRowImgWrap}>
-                  <Image
-                    src={cat.image}
-                    alt={cat.title}
-                    fill
-                    sizes="(max-width: 960px) 180px, 16vw"
-                    className={styles.catRowImg}
-                  />
-                </div>
-                <span className={styles.catRowLabel}>{cat.title}</span>
-              </Link>
-            ) : (
-              <button
-                key={cat.title}
-                type="button"
-                onClick={() => handleSelect(cat.category!)}
-                className={styles.catRowCard}
-              >
-                <div className={styles.catRowImgWrap}>
-                  <Image
-                    src={cat.image}
-                    alt={cat.title}
-                    fill
-                    sizes="(max-width: 960px) 180px, 16vw"
-                    className={styles.catRowImg}
-                  />
-                </div>
-                <span className={styles.catRowLabel}>{cat.title}</span>
-              </button>
-            )
-          )}
+          {CATEGORY_CARDS.map((cat, idx) => (
+            <motion.div
+              key={cat.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.48,
+                delay: idx * 0.05,
+                ease: EASE_EDITORIAL,
+              }}
+              className={styles.catRowMotionWrap}
+            >
+              {cat.href ? (
+                <Link href={cat.href} className={styles.catRowCard}>
+                  <div className={styles.catRowImgWrap}>
+                    <Image
+                      src={cat.image}
+                      alt={cat.title}
+                      fill
+                      sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                      className={styles.catRowImg}
+                    />
+                  </div>
+                  <span className={styles.catRowLabel}>{cat.title}</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleSelect(cat.category!)}
+                  className={styles.catRowCard}
+                >
+                  <div className={styles.catRowImgWrap}>
+                    <Image
+                      src={cat.image}
+                      alt={cat.title}
+                      fill
+                      sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
+                      className={styles.catRowImg}
+                    />
+                  </div>
+                  <span className={styles.catRowLabel}>{cat.title}</span>
+                </button>
+              )}
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

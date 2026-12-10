@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { motion } from 'framer-motion';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import styles from './Dock.module.css';
 
 export interface DockItem {
@@ -27,7 +28,6 @@ export default function Dock({
   const [internalActive, setInternalActive] = React.useState<string | null>(
     items[0]?.value ?? items[0]?.label ?? null
   );
-  const [hovered, setHovered] = React.useState<number | null>(null);
 
   const currentActive = activeValue ?? internalActive;
 
@@ -35,41 +35,33 @@ export default function Dock({
     <div
       className={`${styles.dockOuter} ${variant === 'renzen' ? styles.dockRenzen : ''} ${className}`}
     >
-      <motion.div
-        animate={{ y: [0, -1.5, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        className={styles.dockBar}
-      >
-        {items.map((item, i) => {
+      <div className={styles.dockBar} role="tablist" aria-label="Category filter">
+        {items.map((item) => {
           const itemKey = item.value ?? item.label;
           const isActive = currentActive === itemKey;
-          const isHovered = hovered === i;
           const IconComponent = item.icon;
 
           return (
-            <motion.div
-              key={itemKey}
-              onMouseEnter={() => setHovered(i)}
-              onMouseLeave={() => setHovered(null)}
-              animate={{
-                scale: isHovered ? 1.05 : 1,
-                y: isHovered ? -1.5 : 0,
-              }}
-              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-              className={styles.dockItemWrap}
-            >
+            <div key={itemKey} className={styles.dockItemWrap}>
               <button
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 aria-label={item.label}
-                aria-pressed={isActive}
                 onClick={() => {
                   setInternalActive(itemKey);
                   item.onClick?.();
                 }}
-                className={`${styles.dockBtn} ${isHovered ? styles.dockBtnHovered : ''} ${
-                  isActive ? styles.dockBtnActive : ''
-                }`}
+                className={`${styles.dockBtn} ${isActive ? styles.dockBtnActive : ''}`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId={`activeFilter-${variant}`}
+                    transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                    className={styles.activePillBg}
+                  />
+                )}
+
                 {IconComponent ? (
                   <IconComponent
                     size={16}
@@ -78,25 +70,11 @@ export default function Dock({
                   />
                 ) : null}
                 <span className={styles.dockLabel}>{item.label}</span>
-
-                {isHovered && (
-                  <motion.span
-                    layoutId={`dockGlow-${variant}`}
-                    className={styles.glowRing}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                  />
-                )}
               </button>
-
-              {isActive && (
-                <motion.div layoutId={`dockDot-${variant}`} className={styles.activeDot} />
-              )}
-            </motion.div>
+            </div>
           );
         })}
-      </motion.div>
+      </div>
     </div>
   );
 }

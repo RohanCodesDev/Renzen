@@ -81,6 +81,16 @@
   color: #A36629;
 }
 
+.headlineMask {
+  display: block;
+  overflow: hidden;
+}
+
+.headlineLineInner {
+  display: block;
+  will-change: transform;
+}
+
 .heroSubtext {
   font-family: 'Product Sans', sans-serif;
   font-size: 1rem;
@@ -115,12 +125,27 @@
   padding: 0.95rem 2rem;
   border-radius: 6px;
   text-decoration: none;
-  transition: background-color 0.22s ease, border-color 0.22s ease;
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .heroPrimaryBtn:hover {
   background: #9A5618;
   border-color: #9A5618;
+}
+
+.heroPrimaryBtn:active {
+  transform: scale(0.97);
+}
+
+.heroPrimaryArrow {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heroPrimaryBtn:hover .heroPrimaryArrow,
+.heroPrimaryBtn:active .heroPrimaryArrow {
+  transform: translateX(4px);
 }
 
 .heroSecondaryBtn {
@@ -242,7 +267,12 @@
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: trustMarquee 26s linear infinite;
+  animation: trustMarquee 32s linear infinite;
+}
+
+.trustMarqueeTrack:hover,
+.trustMarqueeTrack:active {
+  animation-play-state: paused;
 }
 
 .trustMarqueeGroup {
@@ -353,9 +383,15 @@
   gap: clamp(1rem, 2vw, 1.75rem);
 }
 
+.catRowMotionWrap {
+  min-width: 0;
+  width: 100%;
+}
+
 .catRowCard {
   display: flex;
   flex-direction: column;
+  width: 100%;
   gap: 0.65rem;
   text-decoration: none;
   background: transparent;
@@ -379,7 +415,7 @@
 .catRowImg {
   object-fit: cover;
   object-position: center;
-  transition: transform 0.5s ease-out;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .catRowCard:hover .catRowImg {
@@ -462,12 +498,20 @@
   column-gap: clamp(2.25rem, 6.2vw, 5.75rem);
 }
 
+.productCardMotionWrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
 .productCard {
   background: transparent;
   display: flex;
   flex-direction: column;
   position: relative;
   min-width: 0;
+  height: 100%;
 }
 
 .productImgBox {

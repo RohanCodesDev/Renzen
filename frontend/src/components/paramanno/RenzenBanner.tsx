@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import styles from '@/styles/ParamannaHome.module.css';
 
@@ -37,11 +39,22 @@ const RENZEN_BENTO_ITEMS = [
 ];
 
 export default function RenzenBanner() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const bentoParallaxY = useTransform(scrollYProgress, [0, 1], [-12, 12]);
+
   return (
-    <section className={styles.renzenBannerSection}>
+    <section ref={sectionRef} className={styles.renzenBannerSection}>
       <div className={styles.renzenSplit}>
-        {/* Left: Asymmetric Coffee & Tea Bento Grid */}
-        <div className={styles.heroBento} aria-label="Featured Renzen Teas and Coffees">
+        {/* Left: Asymmetric Coffee & Tea Bento Grid with Soft Scroll Parallax */}
+        <motion.div
+          style={{ y: bentoParallaxY }}
+          className={styles.heroBento}
+          aria-label="Featured Renzen Teas and Coffees"
+        >
           {RENZEN_BENTO_ITEMS.map((item) => (
             <Link
               key={item.alt}
@@ -58,7 +71,7 @@ export default function RenzenBanner() {
               />
             </Link>
           ))}
-        </div>
+        </motion.div>
 
         {/* Right: Editorial Statement, Generic Description & Single Action */}
         <div className={styles.renzenContentCol}>

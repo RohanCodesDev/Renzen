@@ -1,5 +1,6 @@
 import '@/styles/globals.css';
 import type { AppProps } from 'next/app';
+import { MotionConfig } from 'framer-motion';
 import { ToastProvider } from '@/context/ToastContext';
 import { CartProvider } from '@/context/CartContext';
 import { ChecklistProvider } from '@/context/ChecklistContext';
@@ -19,12 +20,14 @@ export default function App({ Component, pageProps: { session, ...pageProps } }:
           <ToastProvider>
             <CartProvider>
               <ChecklistProvider>
-                <Component {...pageProps} />
-                {/* Global UI overlays */}
-                <ToastContainer />
-                <CartDrawer />
-                <ChecklistDrawer />
-                <ContactWidget />
+                <MotionConfig reducedMotion="user">
+                  <Component {...pageProps} />
+                  {/* Global UI overlays */}
+                  <ToastContainer />
+                  <CartDrawer />
+                  <ChecklistDrawer />
+                  <ContactWidget />
+                </MotionConfig>
               </ChecklistProvider>
             </CartProvider>
           </ToastProvider>

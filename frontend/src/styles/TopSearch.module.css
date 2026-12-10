@@ -18,18 +18,21 @@
   margin: 0 auto;
   padding: 0 1.4rem;
   border-radius: 9999px;
-  background: rgba(255, 252, 230, 0.9);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(232, 223, 175, 0.95);
-  box-shadow: 0 8px 28px rgba(35, 27, 21, 0.06);
-  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  background: rgba(255, 252, 230, 0.35);
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .floatingBarScrolled {
-  background: rgba(255, 252, 230, 0.97);
+  background: rgba(255, 252, 230, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-color: #E8DFAF;
-  box-shadow: 0 10px 32px rgba(35, 27, 21, 0.1);
+  box-shadow: 0 10px 30px rgba(35, 27, 21, 0.08);
 }
 
 .headerRow {

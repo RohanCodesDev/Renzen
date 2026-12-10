@@ -1,5 +1,7 @@
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import styles from '@/styles/ParamannaHome.module.css';
 
 const HERO_BENTO_ITEMS = [
@@ -47,34 +49,73 @@ export default function HeroSection() {
         {/* Left: Editorial Statement & Single Primary Action */}
         <div className={styles.heroContentCol}>
           <h1 className={styles.heroTitle}>
-            Rooted in <em className={styles.heroTitleItalic}>Nature</em>.
-            <br />
-            Made for <em className={styles.heroTitleItalic}>Life</em>.
+            <span className={styles.headlineMask}>
+              <motion.span
+                className={styles.headlineLineInner}
+                initial={{ y: '100%' }}
+                animate={{ y: '0%' }}
+                transition={{ duration: 0.6, delay: 0, ease: EASE_EDITORIAL }}
+              >
+                Rooted in <em className={styles.heroTitleItalic}>Nature</em>.
+              </motion.span>
+            </span>
+            <span className={styles.headlineMask}>
+              <motion.span
+                className={styles.headlineLineInner}
+                initial={{ y: '100%' }}
+                animate={{ y: '0%' }}
+                transition={{ duration: 0.6, delay: 0.08, ease: EASE_EDITORIAL }}
+              >
+                Made for <em className={styles.heroTitleItalic}>Life</em>.
+              </motion.span>
+            </span>
           </h1>
 
-          <p className={styles.heroSubtext}>
+          <motion.p
+            className={styles.heroSubtext}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.16, ease: EASE_EDITORIAL }}
+          >
             Discover our collection of carefully selected organic and natural
             food products.
-          </p>
+          </motion.p>
 
-          <div className={styles.heroCtasRow}>
+          <motion.div
+            className={styles.heroCtasRow}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.22, ease: EASE_EDITORIAL }}
+          >
             <a href="#provisions" className={styles.heroPrimaryBtn}>
-              Explore Pantry <ArrowRight size={15} strokeWidth={1.6} />
+              <span>Explore Pantry</span>
+              <ArrowRight
+                size={15}
+                strokeWidth={1.6}
+                className={styles.heroPrimaryArrow}
+              />
             </a>
             <a href="#categories" className={styles.heroSecondaryBtn}>
               Browse Categories
             </a>
-          </div>
+          </motion.div>
         </div>
 
         {/* Right: Asymmetric Product Bento Grid */}
         <div className={styles.heroBento} aria-label="Featured Paramanna Pantry Products">
-          {HERO_BENTO_ITEMS.map((item) => (
-            <a
+          {HERO_BENTO_ITEMS.map((item, idx) => (
+            <motion.a
               key={item.alt}
               href="#provisions"
               className={`${styles.bentoTile} ${item.tileClass}`}
               title={item.alt}
+              initial={{ opacity: 0, scale: 1.06 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{
+                duration: 0.55,
+                delay: 0.12 + idx * 0.06,
+                ease: EASE_EDITORIAL,
+              }}
             >
               <Image
                 src={item.src}
@@ -84,7 +125,7 @@ export default function HeroSection() {
                 className={styles.bentoImg}
                 priority={item.priority}
               />
-            </a>
+            </motion.a>
           ))}
         </div>
       </div>

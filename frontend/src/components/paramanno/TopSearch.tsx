@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Search, ShoppingCart, Menu, X, Store, LayoutGrid, Leaf, Bookmark } from 'lucide-react';
+import { EASE_EDITORIAL } from '@/lib/motion';
 import { useCart } from '@/context/CartContext';
 import { useChecklist } from '@/context/ChecklistContext';
 import { SlideNav } from '@/components/ui/slide-nav';
@@ -34,17 +36,26 @@ export default function TopSearch({
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [internalQuery, setInternalQuery] = useState('');
+  const [cartPulseKey, setCartPulseKey] = useState(0);
+  const prevCountRef = useRef(totalCount);
   const headerRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const activeQuery = onSearchChange ? searchQuery : internalQuery;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (totalCount > prevCountRef.current) {
+      setCartPulseKey((k) => k + 1);
+    }
+    prevCountRef.current = totalCount;
+  }, [totalCount]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -147,14 +158,19 @@ export default function TopSearch({
                 <span className={styles.checklistBadge}>{checklistCount}</span>
               )}
             </button>
-            <button
+            <motion.button
+              key={cartPulseKey}
               type="button"
               className={styles.bagBtn}
               onClick={openCart}
+              initial={cartPulseKey > 0 ? { scale: 1.09 } : false}
+              animate={{ scale: 1 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
             >
               <ShoppingCart size={13} strokeWidth={1.6} />
               <span>Cart ({totalCount})</span>
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>
