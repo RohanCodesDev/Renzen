@@ -31,7 +31,7 @@ export default function HowItWorks() {
               alt="Traditional organic harvest and small-farm preparation"
               fill
               sizes="(max-width: 1080px) 100vw, 45vw"
-              className={styles.heroImg}
+              className={styles.heritageImg}
             />
           </div>
 

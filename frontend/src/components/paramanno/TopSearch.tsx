@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, ShoppingBag, Menu, X, Store, Sprout, Leaf } from 'lucide-react';
+import { Search, ShoppingCart, Menu, X, Store, LayoutGrid, Leaf, Bookmark } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useChecklist } from '@/context/ChecklistContext';
 import { SlideNav } from '@/components/ui/slide-nav';
 import styles from '@/styles/TopSearch.module.css';
 
@@ -28,6 +29,7 @@ export default function TopSearch({
   onSelectCategory,
 }: TopSearchProps) {
   const { totalCount, openCart } = useCart();
+  const { totalCount: checklistCount, openChecklist } = useChecklist();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -120,133 +122,166 @@ export default function TopSearch({
               type="button"
               className={`${styles.utilityBtn} ${searchOpen ? styles.utilityBtnActive : ''}`}
               aria-expanded={searchOpen}
-              onClick={() => setSearchOpen((prev) => !prev)}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSearchOpen((prev) => !prev);
+              }}
             >
               {searchOpen ? <X size={13} strokeWidth={1.6} /> : <Search size={13} strokeWidth={1.6} />}
               <span>{searchOpen ? 'Close' : 'Search'}</span>
             </button>
             <button
               type="button"
+              className={styles.checklistIconBtn}
+              aria-label={`Open checklist (${checklistCount} saved)`}
+              title={`Checklist (${checklistCount})`}
+              onClick={() => {
+                setSearchOpen(false);
+                setMobileMenuOpen(false);
+                openChecklist();
+              }}
+            >
+              <Bookmark size={14} strokeWidth={1.7} />
+              {checklistCount > 0 && (
+                <span className={styles.checklistBadge}>{checklistCount}</span>
+              )}
+            </button>
+            <button
+              type="button"
               className={styles.bagBtn}
               onClick={openCart}
             >
-              <ShoppingBag size={13} strokeWidth={1.6} />
-              <span>Bag ({totalCount})</span>
+              <ShoppingCart size={13} strokeWidth={1.6} />
+              <span>Cart ({totalCount})</span>
             </button>
           </div>
         </div>
-
-        {/* Minimal Bottom-Bordered Search Panel */}
-        {searchOpen && (
-          <div className={styles.searchDrawer}>
-            <form
-              className={styles.searchForm}
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSearchOpen(false);
-                document.getElementById('provisions')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              <Search size={15} strokeWidth={1.6} className={styles.searchIcon} />
-              <input
-                ref={inputRef}
-                type="text"
-                placeholder="Search A2 ghee, wild honey, Kashmiri saffron..."
-                value={activeQuery}
-                onChange={(e) => updateQuery(e.target.value)}
-                className={styles.searchInput}
-              />
-              {activeQuery && (
-                <button
-                  type="button"
-                  onClick={() => updateQuery('')}
-                  className={styles.clearBtn}
-                >
-                  Clear
-                </button>
-              )}
-            </form>
-
-            {filteredSuggestions.length > 0 ? (
-              <div className={styles.searchDropdown}>
-                {filteredSuggestions.map((item) =>
-                  item.href.startsWith('#') ? (
-                    <button
-                      key={item.name}
-                      type="button"
-                      className={styles.searchItem}
-                      onClick={() => {
-                        if (item.category) onSelectCategory?.(item.category);
-                        updateQuery('');
-                        setSearchOpen(false);
-                        document.getElementById('provisions')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                    >
-                      <span>{item.name}</span>
-                      <span className={styles.searchItemTag}>{item.tag}</span>
-                    </button>
-                  ) : (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      className={styles.searchItem}
-                      onClick={() => setSearchOpen(false)}
-                    >
-                      <span>{item.name}</span>
-                      <span className={styles.searchItemTag}>{item.tag}</span>
-                    </Link>
-                  )
-                )}
-              </div>
-            ) : (
-              <p className={styles.searchEmpty}>
-                No provisions matched &ldquo;{activeQuery}&rdquo;.
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <nav className={styles.mobileNavPanel} aria-label="Mobile Navigation">
-            <a
-              href="#provisions"
-              className={styles.mobileNavLink}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Store size={14} strokeWidth={1.6} />
-              <span>Pantry</span>
-            </a>
-            <a
-              href="#heritage"
-              className={styles.mobileNavLink}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Sprout size={14} strokeWidth={1.6} />
-              <span>Heritage</span>
-            </a>
-            <Link
-              href="/renzen"
-              className={styles.mobileNavLink}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Leaf size={14} strokeWidth={1.6} />
-              <span>Renzen ↗</span>
-            </Link>
-            <button
-              type="button"
-              className={styles.mobileNavLink}
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setSearchOpen(true);
-              }}
-            >
-              <Search size={14} strokeWidth={1.6} />
-              <span>Search</span>
-            </button>
-          </nav>
-        )}
       </div>
+
+      {/* Floating Dropdown Panel for Search & Mobile Navigation */}
+      {(searchOpen || mobileMenuOpen) && (
+        <div className={styles.floatingDropdown}>
+          {searchOpen && (
+            <div className={styles.searchDrawer}>
+              <form
+                className={styles.searchForm}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSearchOpen(false);
+                  document.getElementById('provisions')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                <Search size={15} strokeWidth={1.6} className={styles.searchIcon} />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  placeholder="Search A2 ghee, wild honey, Kashmiri saffron..."
+                  value={activeQuery}
+                  onChange={(e) => updateQuery(e.target.value)}
+                  className={styles.searchInput}
+                />
+                {activeQuery && (
+                  <button
+                    type="button"
+                    onClick={() => updateQuery('')}
+                    className={styles.clearBtn}
+                  >
+                    Clear
+                  </button>
+                )}
+              </form>
+
+              {filteredSuggestions.length > 0 ? (
+                <div className={styles.searchDropdown}>
+                  {filteredSuggestions.map((item) =>
+                    item.href.startsWith('#') ? (
+                      <button
+                        key={item.name}
+                        type="button"
+                        className={styles.searchItem}
+                        onClick={() => {
+                          if (item.category) onSelectCategory?.(item.category);
+                          updateQuery('');
+                          setSearchOpen(false);
+                          document.getElementById('provisions')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                      >
+                        <span>{item.name}</span>
+                        <span className={styles.searchItemTag}>{item.tag}</span>
+                      </button>
+                    ) : (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        className={styles.searchItem}
+                        onClick={() => setSearchOpen(false)}
+                      >
+                        <span>{item.name}</span>
+                        <span className={styles.searchItemTag}>{item.tag}</span>
+                      </Link>
+                    )
+                  )}
+                </div>
+              ) : (
+                <p className={styles.searchEmpty}>
+                  No provisions matched &ldquo;{activeQuery}&rdquo;.
+                </p>
+              )}
+            </div>
+          )}
+
+          {mobileMenuOpen && (
+            <nav className={styles.mobileNavPanel} aria-label="Mobile Navigation">
+              <a
+                href="#provisions"
+                className={styles.mobileNavLink}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <Store size={14} strokeWidth={1.6} />
+                <span>Pantry</span>
+              </a>
+              <a
+                href="#categories"
+                className={styles.mobileNavLink}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <LayoutGrid size={14} strokeWidth={1.6} />
+                <span>Categories</span>
+              </a>
+              <Link
+                href="/renzen"
+                className={styles.mobileNavLink}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <Leaf size={14} strokeWidth={1.6} />
+                <span>Renzen ↗</span>
+              </Link>
+              <button
+                type="button"
+                className={styles.mobileNavLink}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openChecklist();
+                }}
+              >
+                <Bookmark size={14} strokeWidth={1.6} />
+                <span>Checklist ({checklistCount})</span>
+              </button>
+              <button
+                type="button"
+                className={styles.mobileNavLink}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setSearchOpen(true);
+                }}
+              >
+                <Search size={14} strokeWidth={1.6} />
+                <span>Search</span>
+              </button>
+            </nav>
+          )}
+        </div>
+      )}
     </header>
   );
 }

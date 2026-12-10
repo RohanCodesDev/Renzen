@@ -1,323 +1,754 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, ShoppingBag } from 'lucide-react';
+import {
+  ArrowRight,
+  Bookmark,
+  Check,
+  Coffee,
+  Heart,
+  LayoutGrid,
+  Menu,
+  Search,
+  ShoppingCart,
+  Sprout,
+  X,
+} from 'lucide-react';
 import { RENZEN_PRODUCTS } from '@/data';
 import { useCart } from '@/context/CartContext';
+import { useChecklist } from '@/context/ChecklistContext';
+import { useToast } from '@/context/ToastContext';
+import { SlideNav } from '@/components/ui/slide-nav';
+import Dock, { type DockItem } from '@/components/ui/dock';
+import { Footer7 } from '@/components/ui/footer-7';
 import styles from '@/styles/RenzenLanding.module.css';
 
-const BEVERAGE_CATEGORIES = [
+const HERO_BENTO_ITEMS = [
   {
-    name: 'Single-Estate Teas',
-    desc: 'First flush Darjeeling, Nilgiri Frost & whole leaf green teas',
-    image: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=800&q=80',
-    filter: 'Tea',
+    src: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=900&q=85',
+    alt: 'Ceremonial Matcha Whisking',
+    tileClass: styles.bentoTall,
+    sizes: '(max-width: 767px) 50vw, 24vw',
+    priority: true,
   },
   {
-    name: 'Specialty Coffees',
-    desc: 'High-altitude Ethiopian micro-lots & Chikmagalur estate roasts',
-    image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=800&q=80',
-    filter: 'Coffee',
+    src: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=800&q=85',
+    alt: 'Darjeeling First Flush Tea',
+    tileClass: styles.bentoTopRight,
+    sizes: '(max-width: 767px) 50vw, 24vw',
+    priority: true,
   },
   {
-    name: 'Ceremonial Matcha',
-    desc: 'First-harvest shade-grown leaves from Uji, Kyoto stone-ground',
-    image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=800&q=80',
-    filter: 'Matcha',
+    src: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=85',
+    alt: 'Single-Origin Pour Over Coffee',
+    tileClass: styles.bentoMidRight,
+    sizes: '(max-width: 767px) 50vw, 24vw',
+    priority: false,
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=900&q=85',
+    alt: 'Small-Batch Roasted Arabica Beans',
+    tileClass: styles.bentoBottomWide,
+    sizes: '(max-width: 767px) 66vw, 32vw',
+    priority: false,
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=700&q=85',
+    alt: 'Uji Ceremonial Matcha Powder',
+    tileClass: styles.bentoBottomCorner,
+    sizes: '(max-width: 767px) 34vw, 16vw',
+    priority: false,
   },
 ];
 
-const FILTER_TABS = ['All', 'Tea', 'Coffee', 'Matcha'];
+const PARAMANNA_BENTO_ITEMS = [
+  {
+    src: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=900&q=85',
+    alt: 'Wild Forest Raw Honey',
+    tileClass: styles.bentoTall,
+    sizes: '(max-width: 767px) 50vw, 24vw',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1631438420064-8f1b2b52b2e6?w=800&q=85',
+    alt: 'Vedic A2 Gir Cow Ghee',
+    tileClass: styles.bentoTopRight,
+    sizes: '(max-width: 767px) 50vw, 24vw',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=800&q=85',
+    alt: 'Cold-Pressed Heritage Oils',
+    tileClass: styles.bentoMidRight,
+    sizes: '(max-width: 767px) 50vw, 24vw',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1509358271058-acd22cc93898?w=900&q=85',
+    alt: 'Organic Superfood Seeds Trio',
+    tileClass: styles.bentoBottomWide,
+    sizes: '(max-width: 767px) 66vw, 32vw',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=700&q=85',
+    alt: 'Kashmiri Mongra Saffron & Spices',
+    tileClass: styles.bentoBottomCorner,
+    sizes: '(max-width: 767px) 34vw, 16vw',
+  },
+];
 
-const STRIP_ITEMS = [
-  'Single Estate Harvest',
-  'Shade-Grown Ceremonial Uji',
-  'Nitrogen Flushed Tins',
+const TRUST_ITEMS = [
+  'Single-Estate Harvest',
+  'Shade-Grown Uji Matcha',
   '100% Whole Leaf',
-  'Zero Preservatives',
   'Micro-Lot Roasted',
   'Direct From Growers',
-  'Sustainable Craft',
+  'Zero Preservatives',
+];
+
+const CATEGORY_CARDS = [
+  {
+    title: 'All Brews',
+    filter: 'All',
+    image: 'https://images.unsplash.com/photo-1576092762791-dd9e2220d9f4?w=600&q=80',
+  },
+  {
+    title: 'First Flush Tea',
+    filter: 'Tea',
+    image: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
+  },
+  {
+    title: 'Single-Origin Coffee',
+    filter: 'Coffee',
+    image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=600&q=80',
+  },
+  {
+    title: 'Ceremonial Matcha',
+    filter: 'Matcha',
+    image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=600&q=80',
+  },
+  {
+    title: 'Cold Brew',
+    filter: 'Coffee',
+    image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80',
+  },
+  {
+    title: 'Organic Pantry',
+    href: '/paramanna',
+    image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600&q=80',
+  },
+];
+
+const DOCK_CATEGORIES = ['All', 'Tea', 'Coffee', 'Matcha'];
+
+const PRODUCT_WEIGHTS: Record<number, string> = {
+  101: '100 g',
+  102: '50 g',
+  103: '250 g',
+  104: '500 ml',
+  105: '100 g',
+  106: '250 g',
+};
+
+const NAV_ITEMS = [
+  {
+    label: 'Collection',
+    href: '#collection',
+    icon: <Coffee size={13} strokeWidth={1.6} />,
+  },
+  {
+    label: 'Categories',
+    href: '#categories',
+    icon: <LayoutGrid size={13} strokeWidth={1.6} />,
+  },
+  {
+    label: 'Paramanna ↗',
+    href: '/paramanna',
+    icon: <Sprout size={13} strokeWidth={1.6} />,
+    accent: true,
+  },
 ];
 
 export default function RenzenLanding() {
   const [activeFilter, setActiveFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [addedId, setAddedId] = useState<number | null>(null);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const { totalCount, openCart, addItem } = useCart();
+  const { totalCount: checklistCount, openChecklist, isInChecklist, toggleItem } = useChecklist();
+  const { showToast } = useToast();
 
-  const filteredProducts =
-    activeFilter === 'All'
-      ? RENZEN_PRODUCTS
-      : RENZEN_PRODUCTS.filter((p) => p.category === activeFilter);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  // Clean emoji badges
-  const cleanBadge = (badge?: string) => {
-    if (!badge) return '';
-    return badge.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '').trim();
+  useEffect(() => {
+    if (searchOpen) inputRef.current?.focus();
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const repeatedTrustGroup = [...TRUST_ITEMS, ...TRUST_ITEMS];
+
+  const dockItems: DockItem[] = DOCK_CATEGORIES.map((cat) => ({
+    label: cat,
+    value: cat,
+    onClick: () => setActiveFilter(cat),
+  }));
+
+  const filteredProducts = RENZEN_PRODUCTS.filter((prod) => {
+    if (activeFilter !== 'All' && prod.category !== activeFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      return (
+        prod.name.toLowerCase().includes(q) ||
+        prod.category.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const searchSuggestions = searchQuery.trim()
+    ? RENZEN_PRODUCTS.filter(
+        (p) =>
+          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.category.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : RENZEN_PRODUCTS.slice(0, 6);
+
+  const handleAddToCart = (prod: (typeof RENZEN_PRODUCTS)[number]) => {
+    addItem(prod);
+    setAddedId(prod.id);
+    showToast(`${prod.name} added to cart`, <ShoppingCart size={15} color="#385E38" />);
+    setTimeout(() => {
+      setAddedId((curr) => (curr === prod.id ? null : curr));
+    }, 1500);
+  };
+
+  const handleToggleChecklist = (prod: (typeof RENZEN_PRODUCTS)[number]) => {
+    const weight = PRODUCT_WEIGHTS[prod.id] ?? '100 g';
+    const added = toggleItem({ ...prod, weight });
+    showToast(
+      added ? `${prod.name} saved to checklist` : `${prod.name} removed from checklist`,
+      <Heart size={15} color="#385E38" fill={added ? '#385E38' : 'none'} />
+    );
   };
 
   return (
     <div className={styles.wrapper}>
-      {/* ── 75% NAVBAR (Floating Island) ───────────────── */}
-      <div className={styles.navWrapper}>
-        <nav className={styles.nav}>
-          <Link href="/renzen" className={styles.navLogo}>
-            Renzen
-            <span className={styles.navLogoAccent}>Beverages</span>
-          </Link>
-
-          {/* Categories: Teas, Coffees, Organics with bold tag names */}
-          <div className={styles.navCategories}>
+      {/* ── FLOATING PILL NAVBAR (MATCHING PARAMANNA) ──────────── */}
+      <header ref={headerRef} className={styles.headerWrapper}>
+        <div className={`${styles.floatingBar} ${scrolled ? styles.floatingBarScrolled : ''}`}>
+          <div className={styles.headerRow}>
             <button
-              onClick={() => setActiveFilter('Tea')}
-              className={`${styles.navCategoryTag} ${activeFilter === 'Tea' ? styles.navCategoryTagActive : ''}`}
+              type="button"
+              className={styles.mobileMenuBtn}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
             >
-              <span className={styles.navTagHash}>#</span>
-              <strong className={styles.navTagName}>Teas</strong>
+              {mobileMenuOpen ? <X size={14} strokeWidth={1.6} /> : <Menu size={14} strokeWidth={1.6} />}
+              <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
             </button>
-            <button
-              onClick={() => setActiveFilter('Coffee')}
-              className={`${styles.navCategoryTag} ${activeFilter === 'Coffee' ? styles.navCategoryTagActive : ''}`}
-            >
-              <span className={styles.navTagHash}>#</span>
-              <strong className={styles.navTagName}>Coffees</strong>
-            </button>
-            <Link href="/paramanna" className={styles.navCategoryTag}>
-              <span className={styles.navTagHash}>#</span>
-              <strong className={styles.navTagName}>Organics</strong>
-            </Link>
-          </div>
 
-          <div className={styles.navActions}>
-            <button
-              className={styles.navCartBtn}
-              aria-label="Shopping Cart"
-              onClick={openCart}
-            >
-              <ShoppingBag size={17} />
-              {totalCount > 0 && (
-                <span className={styles.cartCountBadge}>{totalCount}</span>
-              )}
-            </button>
-            <Link href="/paramanna" className={styles.navParamannaLink}>
-              Paramanna Organics →
-            </Link>
-          </div>
-        </nav>
-      </div>
+            <nav className={styles.navWrap} aria-label="Primary Navigation">
+              <SlideNav items={NAV_ITEMS} variant="renzen" />
+            </nav>
 
-      {/* ── HERO ────────────────────────────────────────── */}
-      <section className={styles.hero}>
-        <div className={styles.heroTextCol}>
-          <span className={styles.heroEyebrow}>The House of Paramanna • Atelier II</span>
-          <h1 className={styles.heroTitle}>
-            Artisanal Teas &amp;
-            <br />
-            <span className={styles.heroTitleAccent}>Single-Origin Coffees.</span>
-          </h1>
-          <p className={styles.heroSubtitle}>
-            Mindfully plucked first flushes from Darjeeling, shade-grown
-            ceremonial Uji matcha, and high-altitude Ethiopian micro-lots.
-            Crafted for pure clarity of taste.
-          </p>
-          <div className={styles.heroCtaRow}>
-            <a href="#collection" className={styles.heroCta}>
-              Shop Drops <ArrowRight size={16} />
-            </a>
-            <Link href="/paramanna" className={styles.heroSecBtn}>
-              Explore Organics
-            </Link>
-          </div>
-        </div>
+            <div className={styles.wordmarkWrap}>
+              <Link href="/renzen" className={styles.wordmark}>
+                Renzen
+              </Link>
+            </div>
 
-        <div className={styles.heroImageCol}>
-          <Image
-            src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=1100&q=85"
-            alt="Ceremonial Matcha whisking preparation"
-            fill
-            className={styles.heroImg}
-            priority
-          />
-        </div>
-      </section>
-
-      {/* ── MARQUEE STRIP ───────────────────────────────── */}
-      <div className={styles.strip}>
-        <div className={styles.stripInner}>
-          {[...STRIP_ITEMS, ...STRIP_ITEMS].map((item, idx) => (
-            <span key={idx}>
-              <span className={styles.stripDot}>◆</span>&nbsp;&nbsp;{item}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ── CATEGORIES ──────────────────────────────────── */}
-      <section className={styles.categorySection}>
-        <div className={styles.container}>
-          <span className={styles.sectionLabel}>Atelier Curation</span>
-          <h2 className={styles.sectionTitle}>Crafted Brews</h2>
-
-          <div className={styles.categoryGrid}>
-            {BEVERAGE_CATEGORIES.map((cat) => (
-              <div
-                key={cat.name}
-                className={styles.catCard}
+            <div className={styles.actionsRow}>
+              <button
+                type="button"
+                className={`${styles.utilityBtn} ${searchOpen ? styles.utilityBtnActive : ''}`}
+                aria-expanded={searchOpen}
                 onClick={() => {
-                  setActiveFilter(cat.filter);
-                  const el = document.getElementById('collection');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  setMobileMenuOpen(false);
+                  setSearchOpen((prev) => !prev);
                 }}
               >
-                <Image
-                  src={cat.image}
-                  alt={cat.name}
-                  fill
-                  className={styles.catImg}
-                />
-                <div className={styles.catOverlay} />
-                <div className={styles.catContent}>
-                  <h3 className={styles.catName}>{cat.name}</h3>
-                  <p className={styles.catDesc}>{cat.desc}</p>
-                </div>
-              </div>
-            ))}
+                {searchOpen ? <X size={13} strokeWidth={1.6} /> : <Search size={13} strokeWidth={1.6} />}
+                <span>{searchOpen ? 'Close' : 'Search'}</span>
+              </button>
+
+              <button
+                type="button"
+                className={styles.checklistIconBtn}
+                aria-label={`Open checklist (${checklistCount} saved)`}
+                title={`Checklist (${checklistCount})`}
+                onClick={() => {
+                  setSearchOpen(false);
+                  setMobileMenuOpen(false);
+                  openChecklist();
+                }}
+              >
+                <Bookmark size={14} strokeWidth={1.7} />
+                {checklistCount > 0 && (
+                  <span className={styles.checklistBadge}>{checklistCount}</span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className={styles.cartBtn}
+                onClick={openCart}
+              >
+                <ShoppingCart size={13} strokeWidth={1.6} />
+                <span>Cart ({totalCount})</span>
+              </button>
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* ── PRODUCTS ────────────────────────────────────── */}
-      <section id="collection" className={styles.productsSection}>
-        <div className={styles.container}>
-          <span className={styles.sectionLabel}>Rare Seasonal Releases</span>
-          <h2 className={styles.sectionTitle}>The Collection</h2>
-
-          {/* Underline Filter Tabs */}
-          <div className={styles.filterTabs}>
-            {FILTER_TABS.map((tab) => (
-              <button
-                key={tab}
-                className={`${styles.filterTab} ${activeFilter === tab ? styles.filterTabActive : ''}`}
-                onClick={() => setActiveFilter(tab)}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          {/* Products Grid */}
-          <div className={styles.productGrid}>
-            {filteredProducts.map((p) => (
-              <div key={p.id} className={styles.productCard}>
-                <div className={styles.productImageWrap}>
-                  <Image
-                    src={p.image}
-                    alt={p.name}
-                    fill
-                    className={styles.productImgMain}
+        {(searchOpen || mobileMenuOpen) && (
+          <div className={styles.floatingDropdown}>
+            {searchOpen && (
+              <div className={styles.searchDrawer}>
+                <form
+                  className={styles.searchForm}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSearchOpen(false);
+                    document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  <Search size={15} strokeWidth={1.6} className={styles.searchIcon} />
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    placeholder="Search Darjeeling tea, Uji matcha, single-origin coffee..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className={styles.searchInput}
                   />
-                  {p.hoverImage && (
-                    <Image
-                      src={p.hoverImage}
-                      alt={`${p.name} detail`}
-                      fill
-                      className={styles.productImgHover}
-                    />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className={styles.clearBtn}
+                    >
+                      Clear
+                    </button>
                   )}
-                  {p.badge && (
-                    <span className={styles.productBadge}>
-                      {cleanBadge(p.badge)}
-                    </span>
-                  )}
-                </div>
-                <h3 className={styles.productName}>{p.name}</h3>
-                <p className={styles.productSubtitle}>{p.subtitle}</p>
-                <div className={styles.productFooterRow}>
-                  <div className={styles.productPriceRow}>
-                    <span className={styles.productPrice}>₹{p.price}</span>
-                    {p.originalPrice && (
-                      <span className={styles.productOrigPrice}>
-                        ₹{p.originalPrice}
-                      </span>
-                    )}
+                </form>
+
+                {searchSuggestions.length > 0 ? (
+                  <div className={styles.searchDropdown}>
+                    {searchSuggestions.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={styles.searchItem}
+                        onClick={() => {
+                          setActiveFilter(item.category);
+                          setSearchQuery('');
+                          setSearchOpen(false);
+                          document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                      >
+                        <span>{item.name}</span>
+                        <span className={styles.searchItemTag}>{item.category}</span>
+                      </button>
+                    ))}
                   </div>
-                  <button
-                    className={styles.addToCartBtn}
-                    onClick={() => addItem(p)}
-                    aria-label={`Add ${p.name} to cart`}
-                  >
-                    Add +
-                  </button>
-                </div>
-                {p.origin && (
-                  <span className={styles.productOrigin}>{p.origin}</span>
+                ) : (
+                  <p className={styles.searchEmpty}>
+                    No brews matched &ldquo;{searchQuery}&rdquo;.
+                  </p>
                 )}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            )}
 
-      {/* ── SISTER ATELIER PARAMANNA CALLOUT ────────────── */}
-      <section className={styles.paramannaCallout}>
-        <div className={styles.container}>
-          <div className={styles.calloutInner}>
-            <div>
-              <span className={styles.calloutLabel}>Sister Atelier</span>
-              <h2 className={styles.calloutTitle}>
-                Paramanna Organic Provisions
+            {mobileMenuOpen && (
+              <nav className={styles.mobileNavPanel} aria-label="Mobile Navigation">
+                <a
+                  href="#collection"
+                  className={styles.mobileNavLink}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <Coffee size={14} strokeWidth={1.6} />
+                  <span>Collection</span>
+                </a>
+                <a
+                  href="#categories"
+                  className={styles.mobileNavLink}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <LayoutGrid size={14} strokeWidth={1.6} />
+                  <span>Categories</span>
+                </a>
+                <Link
+                  href="/paramanna"
+                  className={styles.mobileNavLink}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <Sprout size={14} strokeWidth={1.6} />
+                  <span>Paramanna ↗</span>
+                </Link>
+                <button
+                  type="button"
+                  className={styles.mobileNavLink}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openChecklist();
+                  }}
+                >
+                  <Bookmark size={14} strokeWidth={1.6} />
+                  <span>Checklist ({checklistCount})</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.mobileNavLink}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setSearchOpen(true);
+                  }}
+                >
+                  <Search size={14} strokeWidth={1.6} />
+                  <span>Search</span>
+                </button>
+              </nav>
+            )}
+          </div>
+        )}
+      </header>
+
+      <main>
+        {/* ── 1. FULL-VIEWPORT HERO + DARK FOREST MARQUEE FOLD ─── */}
+        <div className={styles.heroFold}>
+          <section className={styles.heroSection}>
+            <div className={styles.heroSplit}>
+              <div className={styles.heroContentCol}>
+                <h1 className={styles.heroTitle}>
+                  Artisanal <em className={styles.heroTitleItalic}>Teas</em> &amp;
+                  <br />
+                  Single-Origin <em className={styles.heroTitleItalic}>Coffees</em>.
+                </h1>
+
+                <p className={styles.heroSubtext}>
+                  Mindfully plucked first flushes from Darjeeling, shade-grown
+                  ceremonial Uji matcha, and small-batch estate roasts crafted
+                  for pure clarity of taste.
+                </p>
+
+                <div className={styles.heroCtasRow}>
+                  <a href="#collection" className={styles.heroPrimaryBtn}>
+                    Explore Collection <ArrowRight size={15} strokeWidth={1.6} />
+                  </a>
+                  <a href="#categories" className={styles.heroSecondaryBtn}>
+                    Browse Categories
+                  </a>
+                </div>
+              </div>
+
+              <div className={styles.heroBento} aria-label="Featured Renzen Brews">
+                {HERO_BENTO_ITEMS.map((item) => (
+                  <a
+                    key={item.alt}
+                    href="#collection"
+                    className={`${styles.bentoTile} ${item.tileClass}`}
+                    title={item.alt}
+                  >
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      fill
+                      sizes={item.sizes}
+                      className={styles.bentoImg}
+                      priority={item.priority}
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.trustStrip} aria-label="Craft Standards">
+            <div className={styles.trustMarqueeViewport}>
+              <div className={styles.trustMarqueeTrack}>
+                {[0, 1].map((dupIdx) => (
+                  <div
+                    key={dupIdx}
+                    className={styles.trustMarqueeGroup}
+                    aria-hidden={dupIdx === 1}
+                  >
+                    {repeatedTrustGroup.map((item, itemIdx) => (
+                      <span
+                        key={`${dupIdx}-${itemIdx}-${item}`}
+                        className={styles.trustMarqueeItem}
+                      >
+                        <span>{item}</span>
+                        <span className={styles.trustDot} aria-hidden="true">
+                          ·
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* ── 2. SHOP BY CATEGORY (6 EQUAL-WIDTH CARDS, SINGLE ROW) */}
+        <section id="categories" className={styles.shopCategoriesSection}>
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionHeading}>Shop by Category</h2>
+              <p className={styles.sectionSubtitle}>
+                Explore single-estate teas, specialty coffees, and ceremonial matcha by brew craft.
+              </p>
+            </div>
+
+            <div className={styles.categorySingleRow}>
+              {CATEGORY_CARDS.map((cat) =>
+                cat.href ? (
+                  <Link key={cat.title} href={cat.href} className={styles.catRowCard}>
+                    <div className={styles.catRowImgWrap}>
+                      <Image
+                        src={cat.image}
+                        alt={cat.title}
+                        fill
+                        sizes="(max-width: 1080px) 180px, 16vw"
+                        className={styles.catRowImg}
+                      />
+                    </div>
+                    <span className={styles.catRowLabel}>{cat.title}</span>
+                  </Link>
+                ) : (
+                  <button
+                    key={cat.title}
+                    type="button"
+                    onClick={() => {
+                      setActiveFilter(cat.filter ?? 'All');
+                      document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className={styles.catRowCard}
+                  >
+                    <div className={styles.catRowImgWrap}>
+                      <Image
+                        src={cat.image}
+                        alt={cat.title}
+                        fill
+                        sizes="(max-width: 1080px) 180px, 16vw"
+                        className={styles.catRowImg}
+                      />
+                    </div>
+                    <span className={styles.catRowLabel}>{cat.title}</span>
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ── 3. THE COLLECTION (CENTERED DOCK + EDITORIAL CARDS) ── */}
+        <section id="collection" className={styles.collectionSection}>
+          <div className={styles.container}>
+            <div className={styles.collectionHeaderRow}>
+              <h2 className={styles.sectionHeading}>The Collection</h2>
+              <p className={styles.sectionSubtitle}>
+                Filter through first-flush loose leaves, ceremonial matcha, and micro-lot roasts.
+              </p>
+
+              <div className={styles.collectionControls}>
+                <Dock items={dockItems} activeValue={activeFilter} variant="renzen" />
+              </div>
+
+              {searchQuery.trim() ? (
+                <div className={styles.activeQueryChip}>
+                  <span>Searching: &ldquo;{searchQuery}&rdquo;</span>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className={styles.activeQueryClear}
+                    aria-label="Clear active search"
+                  >
+                    <X size={13} strokeWidth={1.8} />
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {filteredProducts.length > 0 ? (
+              <div className={styles.productGrid}>
+                {filteredProducts.map((prod) => {
+                  const weight = PRODUCT_WEIGHTS[prod.id] ?? '100 g';
+                  const checklisted = isInChecklist(prod.id);
+                  const isAdded = addedId === prod.id;
+
+                  return (
+                    <article key={prod.id} className={styles.productCard}>
+                      <div className={styles.productImgBox}>
+                        <Image
+                          src={prod.image}
+                          alt={prod.name}
+                          fill
+                          sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 30vw"
+                          className={styles.productImg}
+                        />
+
+                        <button
+                          type="button"
+                          className={`${styles.cardHeartBtn} ${
+                            checklisted ? styles.cardHeartBtnActive : ''
+                          }`}
+                          onClick={() => handleToggleChecklist(prod)}
+                          aria-label={
+                            checklisted
+                              ? `Remove ${prod.name} from checklist`
+                              : `Save ${prod.name} to checklist`
+                          }
+                          title={checklisted ? 'Saved in Checklist' : 'Save to Checklist'}
+                          aria-pressed={checklisted}
+                        >
+                          <Heart
+                            size={15}
+                            strokeWidth={1.8}
+                            fill={checklisted ? 'currentColor' : 'none'}
+                          />
+                        </button>
+                      </div>
+
+                      <h3 className={styles.productNameLine}>
+                        <strong className={styles.productNameBold}>{prod.name}</strong>
+                        <span className={styles.productQtyBracket}>{` (${weight})`}</span>
+                      </h3>
+
+                      <p className={styles.productPriceLine}>
+                        {`₹${prod.price.toLocaleString('en-IN')}`}
+                      </p>
+
+                      <button
+                        type="button"
+                        className={`${styles.cardActionBtn} ${styles.addToCartBtn} ${
+                          isAdded ? styles.addToCartBtnAdded : ''
+                        }`}
+                        onClick={() => handleAddToCart(prod)}
+                      >
+                        {isAdded ? (
+                          <>
+                            <Check size={13} strokeWidth={2.2} /> Added to Cart
+                          </>
+                        ) : (
+                          'Add to Cart'
+                        )}
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className={styles.emptyFilterState}>
+                <p>No brews matched your current filter.</p>
+              </div>
+            )}
+
+            <div className={styles.collectionFooterAction}>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveFilter('All');
+                  setSearchQuery('');
+                  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className={styles.subtleViewAllBtn}
+              >
+                <span>View all brews</span>
+                <ArrowRight size={13} strokeWidth={1.6} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ── 4. SISTER ATELIER PARAMANNA MIRRORED BENTO SPLIT ──── */}
+        <section className={styles.paramannaBannerSection}>
+          <div className={styles.paramannaSplit}>
+            <div className={styles.heroBento} aria-label="Featured Paramanna Organic Pantry">
+              {PARAMANNA_BENTO_ITEMS.map((item) => (
+                <Link
+                  key={item.alt}
+                  href="/paramanna"
+                  className={`${styles.bentoTile} ${item.tileClass}`}
+                  title={item.alt}
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes={item.sizes}
+                    className={styles.bentoImg}
+                  />
+                </Link>
+              ))}
+            </div>
+
+            <div className={styles.paramannaContentCol}>
+              <h2 className={styles.paramannaLeadTitle}>
+                Looking For Organic Pantry?
+                <br />
+                <span className={styles.paramannaLeadAccent}>We have you covered</span>
               </h2>
-              <p className={styles.calloutDesc}>
-                Cultured A2 Gir cow Bilona ghee, unheated forest honey, and
-                ancient superfood provisions nurtured by indigenous farms across
-                India.
+
+              <p className={styles.paramannaBannerDesc}>
+                Discover our sister house for wood-churned A2 Gir cow ghee, raw
+                forest honey, cold-pressed oils, and heirloom Indian spices.
               </p>
-            </div>
-            <Link href="/paramanna" className={styles.calloutBtn}>
-              Visit Paramanna Organics <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
 
-      {/* ── FOOTER ──────────────────────────────────────── */}
-      <footer className={styles.footer}>
-        <div className={styles.container}>
-          <div className={styles.footerGrid}>
-            <div>
-              <h3 className={styles.footerBrandName}>Renzen</h3>
-              <p className={styles.footerDesc}>
-                Artisanal teas, single-origin coffees and ceremonial grade
-                matcha. An atelier of The House of Paramanna.
-              </p>
-            </div>
-
-            <div>
-              <h4 className={styles.footerColTitle}>Beverages</h4>
-              <ul className={styles.footerLinks}>
-                <li><a href="#collection" className={styles.footerLink}>First Flush Teas</a></li>
-                <li><a href="#collection" className={styles.footerLink}>Single Origin Roasts</a></li>
-                <li><a href="#collection" className={styles.footerLink}>Ceremonial Matcha</a></li>
-                <li><a href="#collection" className={styles.footerLink}>Cold Brew Blends</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className={styles.footerColTitle}>The House</h4>
-              <ul className={styles.footerLinks}>
-                <li><Link href="/paramanna" className={styles.footerLink}>Paramanna Organics</Link></li>
-                <li><Link href="/tea" className={styles.footerLink}>Tea Atelier</Link></li>
-                <li><Link href="/coffees" className={styles.footerLink}>Coffee Atelier</Link></li>
-                <li><Link href="/paramanna#heritage" className={styles.footerLink}>Purity Standards</Link></li>
-              </ul>
+              <div className={styles.heroCtasRow}>
+                <Link href="/paramanna" className={styles.heroPrimaryBtn}>
+                  Explore Paramanna <ArrowRight size={15} strokeWidth={1.6} />
+                </Link>
+              </div>
             </div>
           </div>
+        </section>
+      </main>
 
-          <div className={styles.footerBottom}>
-            © {new Date().getFullYear()} Renzen Beverages. All rights reserved.
-            A unit of The House of Paramanna.
-          </div>
-        </div>
-      </footer>
+      {/* ── 5. SINGLE-ROW DEEP FOREST FOOTER ───────────────────── */}
+      <Footer7
+        variant="renzen"
+        brandTitle="Renzen"
+        brandHref="/renzen"
+        links={[
+          { name: 'Categories', href: '#categories' },
+          { name: 'Collection', href: '#collection' },
+          { name: 'Teas', href: '/tea' },
+          { name: 'Paramanna', href: '/paramanna' },
+        ]}
+        copyright={`© ${new Date().getFullYear()} Renzen Beverages`}
+        onLinkClick={(href) => {
+          if (href === '#collection') setActiveFilter('All');
+        }}
+      />
     </div>
   );
 }

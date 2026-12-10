@@ -4,16 +4,16 @@
 
 .footerSection {
   background-color: #231B15;
-  color: #FDFBF2;
+  color: #FFFCE6;
   padding: 2.5rem 0;
   font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1340px;
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: 0 clamp(1.25rem, 3vw, 2.75rem);
 }
 
 .singleRow {
@@ -30,7 +30,7 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #FDFBF2;
+  color: #FFFCE6;
   text-decoration: none;
   line-height: 1;
 }
@@ -50,19 +50,40 @@
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(247, 243, 235, 0.75);
+  color: rgba(255, 252, 230, 0.78);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .linkItem a:hover {
-  color: #F7F3EB;
+  color: #FFFCE6;
 }
 
 .copyright {
   margin: 0;
   font-size: 0.74rem;
-  color: rgba(247, 243, 235, 0.56);
+  color: rgba(255, 252, 230, 0.6);
+}
+
+.footerRenzen {
+  background-color: #1D2E20;
+  color: #FAF7F2;
+}
+
+.footerRenzen .logoTitle {
+  color: #FAF7F2;
+}
+
+.footerRenzen .linkItem a {
+  color: rgba(250, 247, 242, 0.78);
+}
+
+.footerRenzen .linkItem a:hover {
+  color: #FAF7F2;
+}
+
+.footerRenzen .copyright {
+  color: rgba(250, 247, 242, 0.6);
 }
 
 @media (max-width: 767px) {

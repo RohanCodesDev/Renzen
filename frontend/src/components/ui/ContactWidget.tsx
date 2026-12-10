@@ -9,7 +9,22 @@ export default function ContactWidget() {
   const { addQuery } = useMessages();
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
+
+  const isHeroFoldRoute =
+    router.pathname === '/' ||
+    router.pathname.startsWith('/paramann') ||
+    router.pathname === '/renzen';
+
+  useEffect(() => {
+    const onScroll = () => {
+      setPastHero(window.scrollY > 450);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Close modal when clicking outside
   useEffect(() => {
@@ -54,8 +69,13 @@ export default function ContactWidget() {
     return null;
   }
 
+  const isHidden = isHeroFoldRoute && !pastHero && !isOpen;
+
   return (
-    <div className={styles.fabContainer} ref={modalRef}>
+    <div
+      className={`${styles.fabContainer} ${isHidden ? styles.fabContainerHidden : ''}`}
+      ref={modalRef}
+    >
       
       {/* The Floating Modal */}
       <div className={`${styles.modal} ${isOpen ? styles.modalOpen : ''}`}>

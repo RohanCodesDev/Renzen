@@ -13,6 +13,7 @@ export interface Footer7Props {
   links?: Footer7Link[];
   copyright?: string;
   onLinkClick?: (href: string) => void;
+  variant?: 'paramanna' | 'renzen';
 }
 
 const defaultLinks: Footer7Link[] = [
@@ -28,9 +29,12 @@ export const Footer7 = ({
   links = defaultLinks,
   copyright = `© ${new Date().getFullYear()} Paramanna Organic Foods`,
   onLinkClick,
+  variant = 'paramanna',
 }: Footer7Props) => {
   return (
-    <footer className={styles.footerSection}>
+    <footer
+      className={`${styles.footerSection} ${variant === 'renzen' ? styles.footerRenzen : ''}`}
+    >
       <div className={styles.container}>
         <div className={styles.singleRow}>
           <Link href={brandHref} className={styles.logoTitle}>

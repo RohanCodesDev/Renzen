@@ -22,8 +22,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  padding: 0.46rem 0.78rem;
-  border-radius: 6px;
+  padding: 0.46rem 0.82rem;
+  border-radius: 9999px;
   font-family: 'Product Sans', sans-serif;
   font-size: 0.72rem;
   font-weight: 500;
@@ -40,7 +40,7 @@
 }
 
 .linkAccent {
-  color: #A65229;
+  color: #9A5618;
 }
 
 .linkAccent:hover {
@@ -57,7 +57,27 @@
   top: 0;
   bottom: 0;
   z-index: 1;
-  border-radius: 6px;
-  background-color: #F6F2E4;
+  border-radius: 9999px;
+  background-color: #FAF2C8;
   pointer-events: none;
+}
+
+.listRenzen .link {
+  color: rgba(26, 19, 15, 0.78);
+}
+
+.listRenzen .link:hover {
+  color: #1A130F;
+}
+
+.listRenzen .linkAccent {
+  color: #385E38;
+}
+
+.listRenzen .linkAccent:hover {
+  color: #1D2E20;
+}
+
+.listRenzen .pill {
+  background-color: #EFEBE4;
 }

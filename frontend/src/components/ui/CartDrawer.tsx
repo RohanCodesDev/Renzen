@@ -70,7 +70,7 @@ export default function CartDrawer() {
         })
       });
       if (res.ok) {
-        showToast('Order placed successfully! 🚀');
+        showToast('Order placed successfully!');
         if (clearCart) clearCart();
         setShowCheckoutForm(false);
         setCustomerInfo({ name: '', email: '', address: '' });
@@ -109,7 +109,7 @@ export default function CartDrawer() {
           <div className={styles.headerLeft}>
             <span className={styles.headerEmoji}><ShoppingCart size={19} /></span>
             <div>
-              <h2 className={styles.headerTitle}>Your Bag</h2>
+              <h2 className={styles.headerTitle}>Your Cart</h2>
               <span className={styles.headerSub}>The House of Paramanna</span>
             </div>
             {totalCount > 0 && (
@@ -129,7 +129,7 @@ export default function CartDrawer() {
             <div className={styles.meterText}>
               <Truck size={15} />
               {isFreeShipping ? (
-                <span className={styles.meterSuccess}>You unlocked <strong>FREE Express Shipping!</strong> 🎉</span>
+                <span className={styles.meterSuccess}>You unlocked <strong>FREE Express Shipping!</strong></span>
               ) : (
                 <span>Add <strong>₹{amountNeededForFreeShipping}</strong> more for <strong>FREE Shipping</strong></span>
               )}

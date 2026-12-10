@@ -3,14 +3,15 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Store, Sprout, Leaf } from 'lucide-react';
+import { Store, LayoutGrid, Leaf } from 'lucide-react';
 import styles from './SlideNav.module.css';
 
 export interface SlideNavItem {
   label: string;
   href: string;
-  icon: React.ReactElement;
+  icon?: React.ReactElement;
   accent?: boolean;
+  onClick?: () => void;
 }
 
 interface Position {
@@ -26,9 +27,9 @@ const DEFAULT_ITEMS: SlideNavItem[] = [
     icon: <Store size={13} strokeWidth={1.6} className={styles.icon} />,
   },
   {
-    label: 'Heritage',
-    href: '#heritage',
-    icon: <Sprout size={13} strokeWidth={1.6} className={styles.icon} />,
+    label: 'Categories',
+    href: '#categories',
+    icon: <LayoutGrid size={13} strokeWidth={1.6} className={styles.icon} />,
   },
   {
     label: 'Renzen ↗',
@@ -38,7 +39,13 @@ const DEFAULT_ITEMS: SlideNavItem[] = [
   },
 ];
 
-export const SlideNav = ({ items = DEFAULT_ITEMS }: { items?: SlideNavItem[] }) => {
+export const SlideNav = ({
+  items = DEFAULT_ITEMS,
+  variant = 'paramanna',
+}: {
+  items?: SlideNavItem[];
+  variant?: 'paramanna' | 'renzen';
+}) => {
   const [position, setPosition] = useState<Position>({
     left: 0,
     width: 0,
@@ -48,7 +55,7 @@ export const SlideNav = ({ items = DEFAULT_ITEMS }: { items?: SlideNavItem[] }) 
   return (
     <ul
       onMouseLeave={() => setPosition((prev) => ({ ...prev, opacity: 0 }))}
-      className={styles.list}
+      className={`${styles.list} ${variant === 'renzen' ? styles.listRenzen : ''}`}
     >
       {items.map((item) => (
         <li
@@ -66,6 +73,7 @@ export const SlideNav = ({ items = DEFAULT_ITEMS }: { items?: SlideNavItem[] }) 
           {item.href.startsWith('#') ? (
             <a
               href={item.href}
+              onClick={item.onClick}
               className={`${styles.link} ${item.accent ? styles.linkAccent : ''}`}
             >
               {item.icon}
@@ -74,6 +82,7 @@ export const SlideNav = ({ items = DEFAULT_ITEMS }: { items?: SlideNavItem[] }) 
           ) : (
             <Link
               href={item.href}
+              onClick={item.onClick}
               className={`${styles.link} ${item.accent ? styles.linkAccent : ''}`}
             >
               {item.icon}

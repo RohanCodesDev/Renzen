@@ -5,6 +5,8 @@ export { default as HeroSection } from './paramanno/HeroSection';
 export { default as TrustStrip } from './paramanno/TrustStrip';
 export { default as CategoryGrid } from './paramanno/CategoryGrid';
 export { default as BestSelling } from './paramanno/BestSelling';
+export { default as OurBestSellers } from './paramanno/ourBestSellers';
+export { default as ShopByCategories } from './paramanno/ShopByCategories';
 export { default as HowItWorks } from './paramanno/HowItWorks';
 export { default as Testimonials } from './paramanno/Testimonials';
 export { default as RenzenBanner } from './paramanno/RenzenBanner';
