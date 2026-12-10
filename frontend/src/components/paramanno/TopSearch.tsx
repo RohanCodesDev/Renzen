@@ -100,8 +100,8 @@ export default function TopSearch({
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
           >
-            {mobileMenuOpen ? <X size={14} strokeWidth={1.6} /> : <Menu size={14} strokeWidth={1.6} />}
-            <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
+            {mobileMenuOpen ? <X size={15} strokeWidth={1.7} /> : <Menu size={15} strokeWidth={1.7} />}
+            <span className={styles.mobileMenuLabel}>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
           </button>
 
           {/* Left: Sliding Navigation with Icons */}
@@ -121,14 +121,15 @@ export default function TopSearch({
             <button
               type="button"
               className={`${styles.utilityBtn} ${searchOpen ? styles.utilityBtnActive : ''}`}
+              aria-label={searchOpen ? 'Close search' : 'Search products'}
               aria-expanded={searchOpen}
               onClick={() => {
                 setMobileMenuOpen(false);
                 setSearchOpen((prev) => !prev);
               }}
             >
-              {searchOpen ? <X size={13} strokeWidth={1.6} /> : <Search size={13} strokeWidth={1.6} />}
-              <span>{searchOpen ? 'Close' : 'Search'}</span>
+              {searchOpen ? <X size={14} strokeWidth={1.7} /> : <Search size={14} strokeWidth={1.7} />}
+              <span className={styles.utilityBtnLabel}>{searchOpen ? 'Close' : 'Search'}</span>
             </button>
             <button
               type="button"

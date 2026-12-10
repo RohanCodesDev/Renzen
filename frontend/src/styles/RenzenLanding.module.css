@@ -966,21 +966,17 @@
   }
 
   .categorySingleRow {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(156px, 1fr);
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding-bottom: 0.5rem;
-    scrollbar-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
   }
 
   .catRowCard {
-    scroll-snap-align: start;
+    width: 100%;
   }
 
-  .categorySingleRow::-webkit-scrollbar {
-    display: none;
+  .catRowImgWrap {
+    aspect-ratio: 1 / 1;
+    width: 100%;
   }
 
   .productGrid {
@@ -1005,24 +1001,43 @@
 
   .headerRow {
     height: 54px;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 0.4rem;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.45rem;
   }
 
   .wordmark {
-    font-size: clamp(0.96rem, 4vw, 1.26rem);
-    letter-spacing: 0.15em;
+    font-size: clamp(0.95rem, 4vw, 1.24rem);
+    letter-spacing: 0.14em;
+  }
+
+  .actionsRow {
+    gap: 0.35rem;
+  }
+
+  .utilityBtn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid rgba(26, 19, 15, 0.14);
+  }
+
+  .utilityBtnLabel {
+    display: none;
+  }
+
+  .checklistIconBtn {
+    width: 32px;
+    height: 32px;
   }
 
   .cartBtn {
-    padding: 0.42rem 0.78rem;
-    font-size: 0.66rem;
+    padding: 0.4rem 0.72rem;
+    font-size: 0.65rem;
     letter-spacing: 0.1em;
   }
 
-  .navWrap,
-  .utilityBtn,
-  .checklistIconBtn {
+  .navWrap {
     display: none;
   }
 
@@ -1050,10 +1065,14 @@
     min-height: calc(100svh - 62px);
   }
 
+  .heroSection {
+    align-items: center;
+  }
+
   .heroSplit {
     grid-template-columns: 1fr;
-    gap: 1.35rem;
-    padding: 1.15rem 1.15rem 1.65rem;
+    gap: clamp(1.15rem, 2.8svh, 1.85rem);
+    padding: clamp(0.75rem, 1.8svh, 1.25rem) 1.15rem clamp(1rem, 2.4svh, 1.65rem);
   }
 
   .paramannaSplit {
@@ -1063,6 +1082,7 @@
   }
 
   .paramannaContentCol {
+    order: -1;
     padding: 0;
     gap: 1rem;
     text-align: center;
@@ -1074,26 +1094,25 @@
   }
 
   .heroBento {
-    order: -1;
-    grid-template-rows: 108px 92px 98px;
+    grid-template-rows: clamp(96px, 14.2svh, 134px) clamp(82px, 12.2svh, 114px) clamp(88px, 13.2svh, 124px);
     gap: 0.5rem;
   }
 
   .heroContentCol {
     padding: 0;
-    gap: 0.9rem;
+    gap: clamp(0.85rem, 2svh, 1.15rem);
     text-align: center;
     align-items: center;
   }
 
   .heroTitle {
-    font-size: clamp(1.95rem, 7.5vw, 2.55rem);
+    font-size: clamp(2.1rem, 8.2vw, 2.75rem);
     max-width: 100%;
   }
 
   .heroSubtext {
-    font-size: 0.94rem;
-    line-height: 1.6;
+    font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+    line-height: 1.62;
   }
 
   .heroCtasRow {
@@ -1101,12 +1120,13 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0.75rem;
+    padding-top: 0.25rem;
   }
 
   .heroPrimaryBtn,
   .heroSecondaryBtn {
     justify-content: center;
-    min-height: 44px;
+    min-height: 46px;
   }
 
   .trustMarqueeItem {
@@ -1133,20 +1153,93 @@
   }
 
   .paramannaBannerSection {
-    padding: 1rem 0 3.5rem;
+    padding: 3.25rem 0 4rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .categorySingleRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
 }
 
 @media (max-width: 560px) {
-  .categorySingleRow {
-    grid-auto-columns: minmax(136px, 42vw);
-    gap: 0.85rem;
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.85rem;
   }
 
-  .productGrid {
-    grid-template-columns: 1fr;
-    max-width: 420px;
-    row-gap: 2.25rem;
+  .productImgBox {
+    aspect-ratio: 1 / 1;
+    margin-bottom: 0.55rem;
+  }
+
+  .cardHeartBtn {
+    top: 0.45rem;
+    right: 0.45rem;
+    width: 28px;
+    height: 28px;
+  }
+
+  .productNameLine {
+    font-size: 0.88rem;
+    line-height: 1.28;
+    margin-bottom: 0.18rem;
+  }
+
+  .productQtyBracket {
+    font-size: 0.72rem;
+  }
+
+  .productPriceLine {
+    font-size: 0.84rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .cardActionBtn {
+    min-height: 38px;
+    padding: 0.46rem 0.4rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 690px) {
+  .heroSplit {
+    gap: 0.9rem;
+    padding: 0.6rem 1.15rem 0.95rem;
+  }
+
+  .heroBento {
+    grid-template-rows: clamp(68px, 12.2svh, 92px) clamp(58px, 10.5svh, 78px) clamp(64px, 11.4svh, 86px);
+    gap: 0.42rem;
+  }
+
+  .heroContentCol {
+    gap: 0.6rem;
+  }
+
+  .heroTitle {
+    font-size: clamp(1.78rem, 6.8vw, 2.2rem);
+  }
+
+  .heroSubtext {
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 520px) {
+  .mobileMenuBtn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .mobileMenuLabel {
+    display: none;
   }
 }
 
@@ -1160,13 +1253,8 @@
   }
 
   .cartBtn {
-    padding: 0.38rem 0.68rem;
-    font-size: 0.64rem;
-    gap: 0.3rem;
-  }
-
-  .heroBento {
-    grid-template-rows: 92px 80px 88px;
-    gap: 0.45rem;
+    padding: 0.36rem 0.62rem;
+    font-size: 0.62rem;
+    gap: 0.28rem;
   }
 }

@@ -20,7 +20,7 @@ import { useChecklist } from '@/context/ChecklistContext';
 import { useToast } from '@/context/ToastContext';
 import { SlideNav } from '@/components/ui/slide-nav';
 import Dock, { type DockItem } from '@/components/ui/dock';
-import { Footer7 } from '@/components/ui/footer-7';
+import Footer19 from '@/components/ui/uiable-block-footer-19';
 import styles from '@/styles/RenzenLanding.module.css';
 
 const HERO_BENTO_ITEMS = [
@@ -271,8 +271,8 @@ export default function RenzenLanding() {
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
             >
-              {mobileMenuOpen ? <X size={14} strokeWidth={1.6} /> : <Menu size={14} strokeWidth={1.6} />}
-              <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
+              {mobileMenuOpen ? <X size={15} strokeWidth={1.7} /> : <Menu size={15} strokeWidth={1.7} />}
+              <span className={styles.mobileMenuLabel}>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
             </button>
 
             <nav className={styles.navWrap} aria-label="Primary Navigation">
@@ -289,14 +289,15 @@ export default function RenzenLanding() {
               <button
                 type="button"
                 className={`${styles.utilityBtn} ${searchOpen ? styles.utilityBtnActive : ''}`}
+                aria-label={searchOpen ? 'Close search' : 'Search brews'}
                 aria-expanded={searchOpen}
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setSearchOpen((prev) => !prev);
                 }}
               >
-                {searchOpen ? <X size={13} strokeWidth={1.6} /> : <Search size={13} strokeWidth={1.6} />}
-                <span>{searchOpen ? 'Close' : 'Search'}</span>
+                {searchOpen ? <X size={14} strokeWidth={1.7} /> : <Search size={14} strokeWidth={1.7} />}
+                <span className={styles.utilityBtnLabel}>{searchOpen ? 'Close' : 'Search'}</span>
               </button>
 
               <button
@@ -733,21 +734,54 @@ export default function RenzenLanding() {
         </section>
       </main>
 
-      {/* ── 5. SINGLE-ROW DEEP FOREST FOOTER ───────────────────── */}
-      <Footer7
+      {/* ── 5. DEEP FOREST EDITORIAL FOOTER ────────────────────── */}
+      <Footer19
         variant="renzen"
+        brandMonogram="R"
         brandTitle="Renzen"
         brandHref="/renzen"
-        links={[
-          { name: 'Categories', href: '#categories' },
-          { name: 'Collection', href: '#collection' },
-          { name: 'Teas', href: '/tea' },
-          { name: 'Paramanna', href: '/paramanna' },
+        description="Single-estate Darjeeling teas, shade-grown ceremonial Uji matcha, and high-altitude specialty coffees crafted for pure clarity of taste."
+        emailHref="mailto:hello@renzen.in"
+        columns={[
+          {
+            title: 'Collection',
+            links: [
+              { name: 'All Brews', href: '#collection', onClick: () => setActiveFilter('All') },
+              { name: 'Single-Estate Teas', href: '#collection', onClick: () => setActiveFilter('Tea') },
+              { name: 'Specialty Coffees', href: '#collection', onClick: () => setActiveFilter('Coffee') },
+              { name: 'Ceremonial Matcha', href: '#collection', onClick: () => setActiveFilter('Matcha') },
+            ],
+          },
+          {
+            title: 'Atelier',
+            links: [
+              { name: 'Shop by Category', href: '#categories' },
+              { name: 'Tea Storefront', href: '/tea' },
+              { name: 'Coffee Storefront', href: '/coffees' },
+              { name: 'Saved Checklist', onClick: openChecklist },
+              { name: 'Your Cart', onClick: openCart },
+            ],
+          },
+          {
+            title: 'Sister House',
+            links: [
+              { name: 'Paramanna Organics', href: '/paramanna' },
+              { name: 'House Portal', href: '/' },
+              { name: 'Pantry Provisions', href: '/paramanna#provisions' },
+            ],
+          },
+          {
+            title: 'Standards',
+            links: [
+              { name: '100% Whole Leaf', href: '#collection' },
+              { name: 'Micro-Lot Roasted', href: '#collection' },
+              { name: 'Direct From Growers', href: '#collection' },
+              { name: 'Zero Preservatives', href: '#collection' },
+            ],
+          },
         ]}
-        copyright={`© ${new Date().getFullYear()} Renzen Beverages`}
-        onLinkClick={(href) => {
-          if (href === '#collection') setActiveFilter('All');
-        }}
+        copyright={`© ${new Date().getFullYear()} Renzen Beverages. All rights reserved.`}
+        tagline="An atelier of The House of Paramanna"
       />
     </div>
   );

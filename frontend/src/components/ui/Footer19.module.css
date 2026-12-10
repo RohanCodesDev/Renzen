@@ -1,0 +1,312 @@
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER19 — Adapted 6-Column Editorial Footer (Paramanna & Renzen)
+   Headings: Urbanist | Body: Product Sans | Unified 6px Geometry
+   ═══════════════════════════════════════════════════════════════ */
+
+.footer {
+  position: relative;
+  overflow: hidden;
+  background-color: #231B15;
+  color: #FFFCE6;
+  padding: 6.25rem 0 2.5rem;
+  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.waveDivider {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: clamp(36px, 4.8vw, 64px);
+  z-index: 3;
+  pointer-events: none;
+  line-height: 0;
+}
+
+.waveSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wavePath {
+  fill: #FFFCE6;
+}
+
+.topGlow {
+  pointer-events: none;
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 240px;
+  z-index: 1;
+  background: radial-gradient(ellipse at top, rgba(163, 102, 41, 0.22), transparent 72%);
+  filter: blur(42px);
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3vw, 2.75rem);
+}
+
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) repeat(4, minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+  margin-bottom: 3.25rem;
+}
+
+.brandCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 340px;
+}
+
+.brandLockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.monogramBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #A36629, #7D4817);
+  color: #FFFCE6;
+  font-family: 'Urbanist', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 20px rgba(163, 102, 41, 0.24);
+}
+
+.brandName {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #FFFCE6;
+}
+
+.brandDesc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.68;
+  color: rgba(255, 252, 230, 0.7);
+}
+
+.socialRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-top: 0.35rem;
+}
+
+.socialBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 252, 230, 0.16);
+  background: rgba(255, 252, 230, 0.05);
+  color: rgba(255, 252, 230, 0.76);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.socialBtn:hover {
+  transform: scale(1.08);
+  border-color: rgba(163, 102, 41, 0.7);
+  background: rgba(163, 102, 41, 0.2);
+  color: #FFFCE6;
+}
+
+.linkCol {
+  min-width: 0;
+}
+
+.colTitle {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #FFFCE6;
+  margin: 0 0 1.15rem;
+}
+
+.linkList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.linkAnchor,
+.linkAnchorBtn {
+  font-family: 'Product Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: rgba(255, 252, 230, 0.68);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.2s ease;
+}
+
+.linkAnchor:hover,
+.linkAnchorBtn:hover {
+  color: #E6B17A;
+}
+
+.bottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid rgba(255, 252, 230, 0.12);
+  padding-top: 1.65rem;
+}
+
+.copyright,
+.tagline {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(255, 252, 230, 0.56);
+}
+
+/* ── RENZEN FOREST VARIANT ───────────────────────────────────── */
+.footerRenzen {
+  background-color: #1D2E20;
+  color: #FAF7F2;
+}
+
+.footerRenzen .wavePath {
+  fill: #FAF7F2;
+}
+
+.footerRenzen .topGlow {
+  background: radial-gradient(ellipse at top, rgba(92, 122, 92, 0.28), transparent 72%);
+}
+
+.footerRenzen .monogramBox {
+  background: linear-gradient(135deg, #385E38, #1A2F1D);
+  color: #FAF7F2;
+  box-shadow: 0 8px 20px rgba(29, 46, 32, 0.35);
+}
+
+.footerRenzen .brandName,
+.footerRenzen .colTitle {
+  color: #FAF7F2;
+}
+
+.footerRenzen .brandDesc {
+  color: rgba(250, 247, 242, 0.72);
+}
+
+.footerRenzen .socialBtn {
+  border-color: rgba(250, 247, 242, 0.16);
+  background: rgba(250, 247, 242, 0.05);
+  color: rgba(250, 247, 242, 0.78);
+}
+
+.footerRenzen .socialBtn:hover {
+  border-color: rgba(140, 186, 140, 0.7);
+  background: rgba(56, 94, 56, 0.35);
+  color: #FAF7F2;
+}
+
+.footerRenzen .linkAnchor,
+.footerRenzen .linkAnchorBtn {
+  color: rgba(250, 247, 242, 0.7);
+}
+
+.footerRenzen .linkAnchor:hover,
+.footerRenzen .linkAnchorBtn:hover {
+  color: #A3D9A5;
+}
+
+.footerRenzen .bottomBar {
+  border-top-color: rgba(250, 247, 242, 0.12);
+}
+
+.footerRenzen .copyright,
+.footerRenzen .tagline {
+  color: rgba(250, 247, 242, 0.58);
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .mainGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem;
+  }
+
+  .brandCol {
+    grid-column: 1 / -1;
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 767px) {
+  .footer {
+    padding: 4.5rem 0 1.75rem;
+  }
+
+  .container {
+    padding: 0 1.15rem;
+  }
+
+  .mainGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .colTitle {
+    margin-bottom: 0.75rem;
+  }
+
+  .linkList {
+    gap: 0.52rem;
+  }
+
+  .bottomBar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.45rem;
+    padding-top: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .brandCol {
+    align-items: center;
+    text-align: center;
+  }
+
+  .socialRow {
+    justify-content: center;
+  }
+}
