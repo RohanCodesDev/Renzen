@@ -798,8 +798,13 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(156px, 1fr);
     overflow-x: auto;
+    scroll-snap-type: x proximity;
     padding-bottom: 0.5rem;
     scrollbar-width: none;
+  }
+
+  .catRowCard {
+    scroll-snap-align: start;
   }
 
   .categorySingleRow::-webkit-scrollbar {
@@ -843,28 +848,34 @@
 
 @media (max-width: 767px) {
   .container {
-    padding: 0 1.25rem;
+    padding: 0 1.15rem;
   }
 
   .heroFold {
-    min-height: calc(100svh - 68px);
+    min-height: calc(100svh - 62px);
   }
 
   .heroSplit {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 1.25rem 1.25rem 1.75rem;
+    gap: 1.35rem;
+    padding: 1.15rem 1.15rem 1.65rem;
   }
 
   .renzenSplit {
     grid-template-columns: 1fr;
     gap: 1.5rem;
-    padding: 0 1.25rem;
+    padding: 0 1.15rem;
   }
 
   .renzenContentCol {
     padding: 0;
     gap: 1rem;
+    text-align: center;
+    align-items: center;
+  }
+
+  .renzenLeadTitle {
+    font-size: clamp(1.72rem, 6.2vw, 2.25rem);
   }
 
   .renzenBannerBtn {
@@ -873,23 +884,38 @@
 
   .heroBento {
     order: -1;
-    grid-template-rows: 112px 96px 104px;
-    gap: 0.55rem;
+    grid-template-rows: 108px 92px 98px;
+    gap: 0.5rem;
   }
 
   .heroContentCol {
     padding: 0;
-    gap: 1rem;
+    gap: 0.9rem;
+    text-align: center;
+    align-items: center;
+  }
+
+  .heroTitle {
+    font-size: clamp(1.95rem, 7.5vw, 2.55rem);
+    max-width: 100%;
+  }
+
+  .heroSubtext {
+    font-size: 0.94rem;
+    line-height: 1.6;
   }
 
   .heroCtasRow {
+    width: 100%;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.85rem;
+    gap: 0.75rem;
   }
 
-  .heroPrimaryBtn {
+  .heroPrimaryBtn,
+  .heroSecondaryBtn {
     justify-content: center;
+    min-height: 44px;
   }
 
   .trustMarqueeItem {
@@ -900,20 +926,30 @@
   .bestSellersSection,
   .bestSellingSection,
   .heritageSection {
-    padding: 4rem 0;
+    padding: 3.25rem 0;
   }
 
   .shopCategoriesSection {
+    margin-top: 2rem;
     padding: 2.25rem 0;
   }
 
   .renzenBannerSection {
-    padding: 0 0 4rem;
+    padding: 1rem 0 3.5rem;
   }
 
   .sectionHeader {
     align-items: center;
     text-align: center;
+  }
+
+  .pantryHeaderRow {
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .cardActionBtn {
+    min-height: 42px;
   }
 
   .heritagePillar {
@@ -923,14 +959,21 @@
 }
 
 @media (max-width: 560px) {
+  .categorySingleRow {
+    grid-auto-columns: minmax(136px, 42vw);
+    gap: 0.85rem;
+  }
+
   .productGrid {
     grid-template-columns: 1fr;
     max-width: 420px;
+    row-gap: 2.25rem;
   }
 }
 
-@media (max-width: 360px) {
-  .productActionsRow {
-    grid-template-columns: 1fr;
+@media (max-width: 480px) {
+  .heroBento {
+    grid-template-rows: 92px 80px 88px;
+    gap: 0.45rem;
   }
 }

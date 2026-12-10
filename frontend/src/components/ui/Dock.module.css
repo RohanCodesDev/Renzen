@@ -120,9 +120,14 @@
 }
 
 @media (max-width: 640px) {
+  .dockOuter {
+    max-width: 100%;
+    width: 100%;
+  }
+
   .dockBar {
     gap: 0.15rem;
-    padding: 0.28rem 0.35rem;
+    padding: 0.32rem 0.4rem 0.45rem;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
@@ -133,11 +138,16 @@
   }
 
   .dockBtn {
-    padding: 0.4rem 0.68rem;
+    padding: 0.4rem 0.62rem;
+    flex-shrink: 0;
   }
 
   .dockLabel {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     letter-spacing: 0.08em;
+  }
+
+  .activeDot {
+    bottom: 0;
   }
 }

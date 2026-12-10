@@ -93,11 +93,13 @@
 
   .singleRow {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
+    align-items: center;
+    text-align: center;
+    gap: 1.15rem;
   }
 
   .linksRow {
+    justify-content: center;
     gap: 1.25rem;
   }
 }
