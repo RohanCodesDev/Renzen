@@ -2,14 +2,12 @@ import { useState, useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   Bookmark,
-  Check,
   Coffee,
-  Heart,
-  LayoutGrid,
+  Leaf,
   Menu,
   Search,
   ShoppingCart,
@@ -17,21 +15,25 @@ import {
   X,
 } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
-import { RENZEN_PRODUCTS } from '@/data';
+import {
+  COFFEE_COLLECTION_ITEMS,
+  TEA_PALETTE_ITEMS,
+} from '@/data/renzenProducts';
 import { useCart } from '@/context/CartContext';
 import { useChecklist } from '@/context/ChecklistContext';
-import { useToast } from '@/context/ToastContext';
 import { SlideNav } from '@/components/ui/slide-nav';
-import Dock, { type DockItem } from '@/components/ui/dock';
 import FadeInSection from '@/components/ui/FadeInSection';
 import styles from '@/styles/RenzenLanding.module.css';
 
+const OurTeaPalette = dynamic(() => import('./OurTeaPalette'));
+const OurCoffeeCollection = dynamic(() => import('./OurCoffeeCollection'));
 const Footer19 = dynamic(() => import('@/components/ui/uiable-block-footer-19'));
 
 const HERO_BENTO_ITEMS = [
   {
     src: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=900&q=85',
     alt: 'Ceremonial Matcha Whisking',
+    href: '#tea-palette',
     tileClass: styles.bentoTall,
     sizes: '(max-width: 767px) 50vw, 24vw',
     priority: true,
@@ -39,6 +41,7 @@ const HERO_BENTO_ITEMS = [
   {
     src: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=800&q=85',
     alt: 'Darjeeling First Flush Tea',
+    href: '#tea-palette',
     tileClass: styles.bentoTopRight,
     sizes: '(max-width: 767px) 50vw, 24vw',
     priority: true,
@@ -46,6 +49,7 @@ const HERO_BENTO_ITEMS = [
   {
     src: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=85',
     alt: 'Single-Origin Pour Over Coffee',
+    href: '#coffee-collection',
     tileClass: styles.bentoMidRight,
     sizes: '(max-width: 767px) 50vw, 24vw',
     priority: false,
@@ -53,6 +57,7 @@ const HERO_BENTO_ITEMS = [
   {
     src: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=900&q=85',
     alt: 'Small-Batch Roasted Arabica Beans',
+    href: '#coffee-collection',
     tileClass: styles.bentoBottomWide,
     sizes: '(max-width: 767px) 66vw, 32vw',
     priority: false,
@@ -60,6 +65,7 @@ const HERO_BENTO_ITEMS = [
   {
     src: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=700&q=85',
     alt: 'Uji Ceremonial Matcha Powder',
+    href: '#tea-palette',
     tileClass: styles.bentoBottomCorner,
     sizes: '(max-width: 767px) 34vw, 16vw',
     priority: false,
@@ -108,60 +114,18 @@ const TRUST_ITEMS = [
   'Zero Preservatives',
 ];
 
-const CATEGORY_CARDS = [
-  {
-    title: 'All Brews',
-    filter: 'All',
-    image: 'https://images.unsplash.com/photo-1576092762791-dd9e2220d9f4?w=600&q=80',
-  },
-  {
-    title: 'First Flush Tea',
-    filter: 'Tea',
-    image: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600&q=80',
-  },
-  {
-    title: 'Single-Origin Coffee',
-    filter: 'Coffee',
-    image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=600&q=80',
-  },
-  {
-    title: 'Ceremonial Matcha',
-    filter: 'Matcha',
-    image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=600&q=80',
-  },
-  {
-    title: 'Cold Brew',
-    filter: 'Coffee',
-    image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80',
-  },
-  {
-    title: 'Organic Pantry',
-    href: '/paramanna',
-    image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600&q=80',
-  },
-];
-
-const DOCK_CATEGORIES = ['All', 'Tea', 'Coffee', 'Matcha'];
-
-const PRODUCT_WEIGHTS: Record<number, string> = {
-  101: '100 g',
-  102: '50 g',
-  103: '250 g',
-  104: '500 ml',
-  105: '100 g',
-  106: '250 g',
-};
+const SEARCHABLE_RENZEN_ITEMS = [...TEA_PALETTE_ITEMS, ...COFFEE_COLLECTION_ITEMS];
 
 const NAV_ITEMS = [
   {
-    label: 'Collection',
-    href: '#collection',
-    icon: <Coffee size={13} strokeWidth={1.6} />,
+    label: 'Teas',
+    href: '#tea-palette',
+    icon: <Leaf size={13} strokeWidth={1.6} />,
   },
   {
-    label: 'Categories',
-    href: '#categories',
-    icon: <LayoutGrid size={13} strokeWidth={1.6} />,
+    label: 'Coffees',
+    href: '#coffee-collection',
+    icon: <Coffee size={13} strokeWidth={1.6} />,
   },
   {
     label: 'Paramanna ↗',
@@ -172,12 +136,12 @@ const NAV_ITEMS = [
 ];
 
 export default function RenzenLanding() {
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [activeTeaFilter, setActiveTeaFilter] = useState('All');
+  const [activeCoffeeFilter, setActiveCoffeeFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [addedId, setAddedId] = useState<number | null>(null);
   const [cartPulseKey, setCartPulseKey] = useState(0);
 
   const headerRef = useRef<HTMLElement>(null);
@@ -190,10 +154,9 @@ export default function RenzenLanding() {
   });
   const paramannaParallaxY = useTransform(scrollYProgress, [0, 1], [-12, 12]);
 
-  const { totalCount, openCart, addItem } = useCart();
+  const { totalCount, openCart } = useCart();
   const prevCountRef = useRef(totalCount);
-  const { totalCount: checklistCount, openChecklist, isInChecklist, toggleItem } = useChecklist();
-  const { showToast } = useToast();
+  const { totalCount: checklistCount, openChecklist } = useChecklist();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -235,49 +198,14 @@ export default function RenzenLanding() {
 
   const repeatedTrustGroup = [...TRUST_ITEMS, ...TRUST_ITEMS];
 
-  const dockItems: DockItem[] = DOCK_CATEGORIES.map((cat) => ({
-    label: cat,
-    value: cat,
-    onClick: () => setActiveFilter(cat),
-  }));
-
-  const filteredProducts = RENZEN_PRODUCTS.filter((prod) => {
-    if (activeFilter !== 'All' && prod.category !== activeFilter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return (
-        prod.name.toLowerCase().includes(q) ||
-        prod.category.toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
-
   const searchSuggestions = searchQuery.trim()
-    ? RENZEN_PRODUCTS.filter(
+    ? SEARCHABLE_RENZEN_ITEMS.filter(
         (p) =>
           p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.filterCategory.toLowerCase().includes(searchQuery.toLowerCase()) ||
           p.category.toLowerCase().includes(searchQuery.toLowerCase())
       )
-    : RENZEN_PRODUCTS.slice(0, 6);
-
-  const handleAddToCart = (prod: (typeof RENZEN_PRODUCTS)[number]) => {
-    addItem(prod);
-    setAddedId(prod.id);
-    showToast(`${prod.name} added to cart`, <ShoppingCart size={15} color="#385E38" />);
-    setTimeout(() => {
-      setAddedId((curr) => (curr === prod.id ? null : curr));
-    }, 1200);
-  };
-
-  const handleToggleChecklist = (prod: (typeof RENZEN_PRODUCTS)[number]) => {
-    const weight = PRODUCT_WEIGHTS[prod.id] ?? '100 g';
-    const added = toggleItem({ ...prod, weight });
-    showToast(
-      added ? `${prod.name} saved to checklist` : `${prod.name} removed from checklist`,
-      <Heart size={15} color="#385E38" fill={added ? '#385E38' : 'none'} />
-    );
-  };
+    : SEARCHABLE_RENZEN_ITEMS.slice(0, 6);
 
   return (
     <div className={styles.wrapper}>
@@ -364,7 +292,14 @@ export default function RenzenLanding() {
                   onSubmit={(e) => {
                     e.preventDefault();
                     setSearchOpen(false);
-                    document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                    const hasCoffeeMatch = COFFEE_COLLECTION_ITEMS.some((c) =>
+                      c.name.toLowerCase().includes(searchQuery.toLowerCase())
+                    );
+                    const hasTeaMatch = TEA_PALETTE_ITEMS.some((t) =>
+                      t.name.toLowerCase().includes(searchQuery.toLowerCase())
+                    );
+                    const targetId = hasCoffeeMatch && !hasTeaMatch ? 'coffee-collection' : 'tea-palette';
+                    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
                   }}
                 >
                   <Search size={15} strokeWidth={1.6} className={styles.searchIcon} />
@@ -395,14 +330,21 @@ export default function RenzenLanding() {
                         type="button"
                         className={styles.searchItem}
                         onClick={() => {
-                          setActiveFilter(item.category);
+                          const isCoffee = item.category === 'Coffee';
+                          if (isCoffee) {
+                            setActiveCoffeeFilter(item.filterCategory);
+                          } else {
+                            setActiveTeaFilter(item.filterCategory);
+                          }
                           setSearchQuery('');
                           setSearchOpen(false);
-                          document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                          document
+                            .getElementById(isCoffee ? 'coffee-collection' : 'tea-palette')
+                            ?.scrollIntoView({ behavior: 'smooth' });
                         }}
                       >
                         <span>{item.name}</span>
-                        <span className={styles.searchItemTag}>{item.category}</span>
+                        <span className={styles.searchItemTag}>{item.filterCategory}</span>
                       </button>
                     ))}
                   </div>
@@ -417,20 +359,20 @@ export default function RenzenLanding() {
             {mobileMenuOpen && (
               <nav className={styles.mobileNavPanel} aria-label="Mobile Navigation">
                 <a
-                  href="#collection"
+                  href="#tea-palette"
+                  className={styles.mobileNavLink}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <Leaf size={14} strokeWidth={1.6} />
+                  <span>Teas</span>
+                </a>
+                <a
+                  href="#coffee-collection"
                   className={styles.mobileNavLink}
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <Coffee size={14} strokeWidth={1.6} />
-                  <span>Collection</span>
-                </a>
-                <a
-                  href="#categories"
-                  className={styles.mobileNavLink}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <LayoutGrid size={14} strokeWidth={1.6} />
-                  <span>Categories</span>
+                  <span>Coffees</span>
                 </a>
                 <Link
                   href="/paramanna"
@@ -514,16 +456,16 @@ export default function RenzenLanding() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.22, ease: EASE_EDITORIAL }}
                 >
-                  <a href="#collection" className={styles.heroPrimaryBtn}>
-                    <span>Explore Collection</span>
+                  <a href="#tea-palette" className={styles.heroPrimaryBtn}>
+                    <span>Explore Teas</span>
                     <ArrowRight
                       size={15}
                       strokeWidth={1.6}
                       className={styles.heroPrimaryArrow}
                     />
                   </a>
-                  <a href="#categories" className={styles.heroSecondaryBtn}>
-                    Browse Categories
+                  <a href="#coffee-collection" className={styles.heroSecondaryBtn}>
+                    Explore Coffees
                   </a>
                 </motion.div>
               </div>
@@ -532,7 +474,7 @@ export default function RenzenLanding() {
                 {HERO_BENTO_ITEMS.map((item, idx) => (
                   <motion.a
                     key={item.alt}
-                    href="#collection"
+                    href={item.href}
                     className={`${styles.bentoTile} ${item.tileClass}`}
                     title={item.alt}
                     initial={{ opacity: 0, scale: 1.06 }}
@@ -584,205 +526,21 @@ export default function RenzenLanding() {
           </section>
         </div>
 
-        {/* ── 2. SHOP BY CATEGORY (6 EQUAL-WIDTH CARDS, SINGLE ROW) */}
-        <section id="categories" className={styles.shopCategoriesSection}>
-          <div className={styles.container}>
-            <FadeInSection className={styles.sectionHeader}>
-              <h2 className={styles.sectionHeading}>Shop by Category</h2>
-              <p className={styles.sectionSubtitle}>
-                Explore single-estate teas, specialty coffees, and ceremonial matcha by brew craft.
-              </p>
-            </FadeInSection>
+        {/* ── 2. OUR TEA PALETTE ──────────────────────────────── */}
+        <OurTeaPalette
+          activeCategory={activeTeaFilter}
+          onSelectCategory={setActiveTeaFilter}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
 
-            <div className={styles.categorySingleRow}>
-              {CATEGORY_CARDS.map((cat, idx) => (
-                <motion.div
-                  key={cat.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.48,
-                    delay: idx * 0.05,
-                    ease: EASE_EDITORIAL,
-                  }}
-                  className={styles.catRowMotionWrap}
-                >
-                  {cat.href ? (
-                    <Link href={cat.href} className={styles.catRowCard}>
-                      <div className={styles.catRowImgWrap}>
-                        <Image
-                          src={cat.image}
-                          alt={cat.title}
-                          fill
-                          sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
-                          loading="lazy"
-                          className={styles.catRowImg}
-                        />
-                      </div>
-                      <span className={styles.catRowLabel}>{cat.title}</span>
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveFilter(cat.filter ?? 'All');
-                        document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className={styles.catRowCard}
-                    >
-                      <div className={styles.catRowImgWrap}>
-                        <Image
-                          src={cat.image}
-                          alt={cat.title}
-                          fill
-                          sizes="(max-width: 639px) 50vw, (max-width: 1080px) 33vw, 16vw"
-                          loading="lazy"
-                          className={styles.catRowImg}
-                        />
-                      </div>
-                      <span className={styles.catRowLabel}>{cat.title}</span>
-                    </button>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 3. THE COLLECTION (CENTERED DOCK + EDITORIAL CARDS) ── */}
-        <section id="collection" className={styles.collectionSection}>
-          <div className={styles.container}>
-            <FadeInSection className={styles.collectionHeaderRow}>
-              <h2 className={styles.sectionHeading}>The Collection</h2>
-              <p className={styles.sectionSubtitle}>
-                Filter through first-flush loose leaves, ceremonial matcha, and micro-lot roasts.
-              </p>
-
-              <div className={styles.collectionControls}>
-                <Dock items={dockItems} activeValue={activeFilter} variant="renzen" />
-              </div>
-
-              {searchQuery.trim() ? (
-                <div className={styles.activeQueryChip}>
-                  <span>Searching: &ldquo;{searchQuery}&rdquo;</span>
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className={styles.activeQueryClear}
-                    aria-label="Clear active search"
-                  >
-                    <X size={13} strokeWidth={1.8} />
-                  </button>
-                </div>
-              ) : null}
-            </FadeInSection>
-
-            {filteredProducts.length > 0 ? (
-              <FadeInSection delay={0.06} className={styles.productGrid}>
-                <AnimatePresence mode="popLayout">
-                  {filteredProducts.map((prod) => {
-                    const weight = PRODUCT_WEIGHTS[prod.id] ?? '100 g';
-                    const checklisted = isInChecklist(prod.id);
-                    const isAdded = addedId === prod.id;
-
-                    return (
-                      <motion.div
-                        key={prod.id}
-                        layout
-                        initial={{ opacity: 0, scale: 0.97 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                        className={styles.productCardMotionWrap}
-                      >
-                        <article className={styles.productCard}>
-                          <div className={styles.productImgBox}>
-                            <Image
-                              src={prod.image}
-                              alt={prod.name}
-                              fill
-                              sizes="(max-width: 560px) 50vw, (max-width: 900px) 50vw, 30vw"
-                              loading="lazy"
-                              className={styles.productImg}
-                            />
-
-                            <button
-                              type="button"
-                              className={`${styles.cardHeartBtn} ${
-                                checklisted ? styles.cardHeartBtnActive : ''
-                              }`}
-                              onClick={() => handleToggleChecklist(prod)}
-                              aria-label={
-                                checklisted
-                                  ? `Remove ${prod.name} from checklist`
-                                  : `Save ${prod.name} to checklist`
-                              }
-                              title={checklisted ? 'Saved in Checklist' : 'Save to Checklist'}
-                              aria-pressed={checklisted}
-                            >
-                              <Heart
-                                size={15}
-                                strokeWidth={1.8}
-                                fill={checklisted ? 'currentColor' : 'none'}
-                              />
-                            </button>
-                          </div>
-
-                          <h3 className={styles.productNameLine}>
-                            <strong className={styles.productNameBold}>{prod.name}</strong>
-                            <span className={styles.productQtyBracket}>{` (${weight})`}</span>
-                          </h3>
-
-                          <p className={styles.productPriceLine}>
-                            {`₹${prod.price.toLocaleString('en-IN')}`}
-                          </p>
-
-                          <motion.button
-                            type="button"
-                            whileTap={{ scale: 0.97 }}
-                            transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
-                            className={`${styles.cardActionBtn} ${styles.addToCartBtn} ${
-                              isAdded ? styles.addToCartBtnAdded : ''
-                            }`}
-                            onClick={() => handleAddToCart(prod)}
-                          >
-                            {isAdded ? (
-                              <>
-                                Added <Check size={13} strokeWidth={2.2} />
-                              </>
-                            ) : (
-                              'Add to Cart'
-                            )}
-                          </motion.button>
-                        </article>
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </FadeInSection>
-            ) : (
-              <div className={styles.emptyFilterState}>
-                <p>No brews matched your current filter.</p>
-              </div>
-            )}
-
-            <div className={styles.collectionFooterAction}>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveFilter('All');
-                  setSearchQuery('');
-                  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className={styles.subtleViewAllBtn}
-              >
-                <span>View all brews</span>
-                <ArrowRight size={13} strokeWidth={1.6} />
-              </button>
-            </div>
-          </div>
-        </section>
+        {/* ── 3. OUR COFFEE COLLECTION ────────────────────────── */}
+        <OurCoffeeCollection
+          activeCategory={activeCoffeeFilter}
+          onSelectCategory={setActiveCoffeeFilter}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
 
         {/* ── 4. SISTER ATELIER PARAMANNA MIRRORED BENTO SPLIT ──── */}
         <section ref={sisterSectionRef} className={styles.paramannaBannerSection}>
@@ -843,18 +601,26 @@ export default function RenzenLanding() {
         emailHref="mailto:hello@renzen.in"
         columns={[
           {
-            title: 'Collection',
+            title: 'Tea Palette',
             links: [
-              { name: 'All Brews', href: '#collection', onClick: () => setActiveFilter('All') },
-              { name: 'Single-Estate Teas', href: '#collection', onClick: () => setActiveFilter('Tea') },
-              { name: 'Specialty Coffees', href: '#collection', onClick: () => setActiveFilter('Coffee') },
-              { name: 'Ceremonial Matcha', href: '#collection', onClick: () => setActiveFilter('Matcha') },
+              { name: 'All Teas', href: '#tea-palette', onClick: () => setActiveTeaFilter('All') },
+              { name: 'First Flush', href: '#tea-palette', onClick: () => setActiveTeaFilter('First Flush') },
+              { name: 'Ceremonial Matcha', href: '#tea-palette', onClick: () => setActiveTeaFilter('Matcha') },
+              { name: 'Green & Botanical', href: '#tea-palette', onClick: () => setActiveTeaFilter('Spiced & Floral') },
+            ],
+          },
+          {
+            title: 'Coffee Collection',
+            links: [
+              { name: 'All Coffees', href: '#coffee-collection', onClick: () => setActiveCoffeeFilter('All') },
+              { name: 'Single Origin', href: '#coffee-collection', onClick: () => setActiveCoffeeFilter('Single Origin') },
+              { name: 'Cold Brew', href: '#coffee-collection', onClick: () => setActiveCoffeeFilter('Cold Brew') },
+              { name: 'Dark Roast & Espresso', href: '#coffee-collection', onClick: () => setActiveCoffeeFilter('Dark Roast') },
             ],
           },
           {
             title: 'Atelier',
             links: [
-              { name: 'Shop by Category', href: '#categories' },
               { name: 'Tea Storefront', href: '/tea' },
               { name: 'Coffee Storefront', href: '/coffees' },
               { name: 'Saved Checklist', onClick: openChecklist },
@@ -867,15 +633,6 @@ export default function RenzenLanding() {
               { name: 'Paramanna Organics', href: '/paramanna' },
               { name: 'House Portal', href: '/' },
               { name: 'Pantry Provisions', href: '/paramanna#provisions' },
-            ],
-          },
-          {
-            title: 'Standards',
-            links: [
-              { name: '100% Whole Leaf', href: '#collection' },
-              { name: 'Micro-Lot Roasted', href: '#collection' },
-              { name: 'Direct From Growers', href: '#collection' },
-              { name: 'Zero Preservatives', href: '#collection' },
             ],
           },
         ]}

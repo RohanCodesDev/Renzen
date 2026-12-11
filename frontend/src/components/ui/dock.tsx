@@ -17,6 +17,7 @@ interface DockProps {
   items: DockItem[];
   activeValue?: string;
   variant?: 'paramanna' | 'renzen';
+  layoutIdPrefix?: string;
 }
 
 export default function Dock({
@@ -24,6 +25,7 @@ export default function Dock({
   className = '',
   activeValue,
   variant = 'paramanna',
+  layoutIdPrefix,
 }: DockProps) {
   const [internalActive, setInternalActive] = React.useState<string | null>(
     items[0]?.value ?? items[0]?.label ?? null
@@ -56,7 +58,7 @@ export default function Dock({
               >
                 {isActive && (
                   <motion.span
-                    layoutId={`activeFilter-${variant}`}
+                    layoutId={layoutIdPrefix ?? `activeFilter-${variant}`}
                     transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
                     className={styles.activePillBg}
                   />

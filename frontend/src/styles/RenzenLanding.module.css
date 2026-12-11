@@ -636,6 +636,11 @@
   line-height: 1.1;
 }
 
+.headingAccent {
+  color: #385E38;
+  font-weight: 500;
+}
+
 .sectionSubtitle {
   font-family: 'Product Sans', sans-serif;
   font-size: 0.94rem;
@@ -647,73 +652,18 @@
   text-align: center;
 }
 
-/* ── 2. SHOP BY CATEGORY (6 EQUAL-WIDTH CARDS, SINGLE ROW) ───── */
-.shopCategoriesSection {
+/* ── 2. OUR TEA PALETTE & 3. OUR COFFEE COLLECTION ───────────── */
+.teaPaletteSection {
   margin-top: clamp(2.5rem, 5vw, 4rem);
-  padding: 2.75rem 0;
+  padding: 4.5rem 0;
   background: #EFEBE4;
 }
 
-.categorySingleRow {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
+.teaPaletteSection .productImgBox {
+  background: #FAF7F2;
 }
 
-.catRowMotionWrap {
-  min-width: 0;
-  width: 100%;
-}
-
-.catRowCard {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 0.65rem;
-  text-decoration: none;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-  min-width: 0;
-}
-
-.catRowImgWrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #E5E0D6;
-  border: 1px solid rgba(26, 19, 15, 0.08);
-}
-
-.catRowImg {
-  object-fit: cover;
-  object-position: center;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.catRowCard:hover .catRowImg {
-  transform: scale(1.05);
-}
-
-.catRowLabel {
-  font-family: 'Urbanist', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #1A130F;
-  line-height: 1.25;
-  transition: color 0.2s ease;
-}
-
-.catRowCard:hover .catRowLabel {
-  color: #385E38;
-}
-
-/* ── 3. THE COLLECTION (CENTERED DOCK + EDITORIAL CARDS) ─────── */
-.collectionSection {
+.coffeeCollectionSection {
   padding: 4.5rem 0;
   background: #FAF7F2;
 }
@@ -723,7 +673,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 1.15rem;
+  gap: 1.4rem;
   margin-bottom: 2.5rem;
 }
 
@@ -1012,20 +962,6 @@
     grid-template-rows: 145px 120px 130px;
   }
 
-  .categorySingleRow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.15rem;
-  }
-
-  .catRowCard {
-    width: 100%;
-  }
-
-  .catRowImgWrap {
-    aspect-ratio: 1 / 1;
-    width: 100%;
-  }
-
   .productGrid {
     column-gap: clamp(1.75rem, 4vw, 3rem);
     row-gap: 2.5rem;
@@ -1181,12 +1117,12 @@
     letter-spacing: 0.13em;
   }
 
-  .shopCategoriesSection {
+  .teaPaletteSection {
     margin-top: 2rem;
-    padding: 2.25rem 0;
+    padding: 3.25rem 0;
   }
 
-  .collectionSection {
+  .coffeeCollectionSection {
     padding: 3.25rem 0;
   }
 
@@ -1201,13 +1137,6 @@
 
   .paramannaBannerSection {
     padding: 3.25rem 0 4rem;
-  }
-}
-
-@media (max-width: 639px) {
-  .categorySingleRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
   }
 }
 
