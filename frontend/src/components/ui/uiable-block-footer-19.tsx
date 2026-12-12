@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import gsap from 'gsap';
 import { ArrowUpRight, Globe, Mail } from 'lucide-react';
 import FadeInSection from './FadeInSection';
 import styles from './Footer19.module.css';
@@ -24,6 +27,7 @@ export interface Footer19Props {
   copyright: string;
   tagline?: string;
   emailHref?: string;
+  mandalaSrc?: string;
 }
 
 export default function Footer19({
@@ -36,8 +40,45 @@ export default function Footer19({
   copyright,
   tagline = 'The House of Paramanna',
   emailHref = 'mailto:hello@paramanna.in',
+  mandalaSrc,
 }: Footer19Props) {
   const isRenzen = variant === 'renzen';
+  const leftMandalaRef = useRef<HTMLDivElement>(null);
+  const rightMandalaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!mandalaSrc) return;
+
+    const tweens: gsap.core.Tween[] = [];
+
+    if (leftMandalaRef.current) {
+      tweens.push(
+        gsap.to(leftMandalaRef.current, {
+          rotation: '+=360',
+          duration: 18,
+          ease: 'none',
+          repeat: -1,
+          transformOrigin: '50% 50%',
+        })
+      );
+    }
+
+    if (rightMandalaRef.current) {
+      tweens.push(
+        gsap.to(rightMandalaRef.current, {
+          rotation: '-=360',
+          duration: 18,
+          ease: 'none',
+          repeat: -1,
+          transformOrigin: '50% 50%',
+        })
+      );
+    }
+
+    return () => {
+      tweens.forEach((tween) => tween.kill());
+    };
+  }, [mandalaSrc]);
 
   return (
     <footer className={`${styles.footer} ${isRenzen ? styles.footerRenzen : ''}`}>
@@ -54,6 +95,36 @@ export default function Footer19({
         </svg>
       </div>
       <div className={styles.topGlow} aria-hidden="true" />
+
+      {mandalaSrc && (
+        <>
+          <div className={styles.mandalaLeftWrap} aria-hidden="true">
+            <div ref={leftMandalaRef} className={styles.mandalaSpinLayer}>
+              <Image
+                src={mandalaSrc}
+                alt=""
+                width={810}
+                height={810}
+                loading="lazy"
+                className={styles.mandalaImg}
+              />
+            </div>
+          </div>
+
+          <div className={styles.mandalaRightWrap} aria-hidden="true">
+            <div ref={rightMandalaRef} className={styles.mandalaSpinLayer}>
+              <Image
+                src={mandalaSrc}
+                alt=""
+                width={810}
+                height={810}
+                loading="lazy"
+                className={styles.mandalaImg}
+              />
+            </div>
+          </div>
+        </>
+      )}
 
       <FadeInSection className={styles.container}>
         <div className={styles.mainGrid}>

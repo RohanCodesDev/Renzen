@@ -45,6 +45,23 @@ const HERO_BENTO_ITEMS = [
 export default function HeroSection() {
   return (
     <section className={styles.heroSection}>
+      <motion.div
+        className={styles.heroRosesWrap}
+        aria-hidden="true"
+        initial={{ opacity: 0, x: -12, y: 10 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.85, delay: 0.1, ease: EASE_EDITORIAL }}
+      >
+        <Image
+          src="/paramanna/rosesIllustration.svg"
+          alt=""
+          width={810}
+          height={810}
+          priority
+          className={styles.heroRosesImg}
+        />
+      </motion.div>
+
       <div className={styles.heroSplit}>
         {/* Left: Editorial Statement & Single Primary Action */}
         <div className={styles.heroContentCol}>

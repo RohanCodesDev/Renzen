@@ -10,6 +10,23 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .wrapper {
+  /* ── HERO ROSES ILLUSTRATION CONTROLS (Edit values below to adjust) ──
+     Position: decrease --roses-left (more negative) to push further left;
+               increase --roses-bottom to raise it higher above TrustStrip.
+     Size:     increase --roses-size (e.g. 900px or 80vw) to scale bigger.
+     Opacity:  0 (invisible) to 1 (full solid). */
+  --roses-bottom: 0px;
+  --roses-left: -85px;
+  --roses-size: clamp(780px, 74vw, 1240px);
+  --roses-opacity: 0.55;
+
+  /* Mobile overrides (<= 767px) */
+  --roses-bottom-mobile: 0px;
+  --roses-left-mobile: -42px;
+  --roses-size-mobile: clamp(440px, 110vw, 620px);
+  --roses-opacity-mobile: 0.34;
+
+  position: relative;
   width: 100%;
   max-width: 100%;
   min-height: 100vh;
@@ -32,7 +49,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #FFFCE6;
+  background-color: transparent;
 }
 
 .heroSection {
@@ -41,11 +58,32 @@
   width: 100%;
   display: flex;
   align-items: center;
-  background-color: #FFFCE6;
+  background-color: transparent;
   color: #231B15;
 }
 
+.heroRosesWrap {
+  position: absolute;
+  bottom: var(--roses-bottom);
+  left: var(--roses-left);
+  width: var(--roses-size);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  transform-origin: bottom left;
+}
+
+.heroRosesImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: var(--roses-opacity);
+  mix-blend-mode: multiply;
+}
+
 .heroSplit {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 1340px;
   margin: 0 auto;
@@ -897,6 +935,16 @@
 
   .heroSection {
     align-items: center;
+  }
+
+  .heroRosesWrap {
+    bottom: var(--roses-bottom-mobile);
+    left: var(--roses-left-mobile);
+    width: var(--roses-size-mobile);
+  }
+
+  .heroRosesImg {
+    opacity: var(--roses-opacity-mobile);
   }
 
   .heroSplit {

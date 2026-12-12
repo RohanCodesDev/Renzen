@@ -23,6 +23,7 @@ export default function ParamannaFooter({ onSelectCategory }: ParamannaFooterPro
       brandHref="/paramanna"
       description="Small-batch organic Indian pantry provisions. Wood-churned A2 Gir cow ghee, raw forest honey, cold-pressed oils, and heirloom spices sourced directly from partner farms."
       emailHref="mailto:hello@paramanna.in"
+      mandalaSrc="/paramanna/mandalaSvgPar.svg"
       columns={[
         {
           title: 'Pantry',
