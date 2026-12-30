@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
-import { COFFEE_COLLECTION_ITEMS } from '@/data/renzenProducts';
+import { COFFEE_COLLECTION_ITEMS, type RenzenCatalogItem } from '@/data/renzenProducts';
 import Dock, { type DockItem } from '@/components/ui/dock';
 import FadeInSection from '@/components/ui/FadeInSection';
 import RenzenProductCard from './RenzenProductCard';
@@ -12,24 +13,35 @@ interface OurCoffeeCollectionProps {
   onSelectCategory: (category: string) => void;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  items?: RenzenCatalogItem[];
 }
 
-const COFFEE_DOCK_CATEGORIES = ['All', 'Single Origin', 'Cold Brew', 'Dark Roast', 'Espresso'];
+const CORE_COFFEE_DOCK_CATEGORIES = ['All', 'Single Origin', 'Cold Brew', 'Dark Roast', 'Espresso'];
 
 /** Renzen Coffee section mirroring Paramanna's centered filter + editorial grid layout. */
-export default function OurCoffeeCollection({
+function OurCoffeeCollection({
   activeCategory,
   onSelectCategory,
   searchQuery = '',
   onSearchChange,
+  items = COFFEE_COLLECTION_ITEMS,
 }: OurCoffeeCollectionProps) {
-  const dockItems: DockItem[] = COFFEE_DOCK_CATEGORIES.map((cat) => ({
+  const extraCategories = Array.from(
+    new Set(
+      items
+        .map((item) => item.filterCategory)
+        .filter((cat) => cat && !CORE_COFFEE_DOCK_CATEGORIES.includes(cat))
+    )
+  );
+  const categories = [...CORE_COFFEE_DOCK_CATEGORIES, ...extraCategories];
+
+  const dockItems: DockItem[] = categories.map((cat) => ({
     label: cat,
     value: cat,
     onClick: () => onSelectCategory(cat),
   }));
 
-  const filteredProducts = COFFEE_COLLECTION_ITEMS.filter((prod) => {
+  const filteredProducts = items.filter((prod) => {
     if (activeCategory !== 'All' && prod.filterCategory !== activeCategory) {
       return false;
     }
@@ -88,14 +100,27 @@ export default function OurCoffeeCollection({
         {filteredProducts.length > 0 ? (
           <FadeInSection delay={0.06} className={styles.productGrid}>
             <AnimatePresence mode="popLayout">
-              {filteredProducts.map((prod) => (
+              {filteredProducts.map((prod, idx) => (
                 <motion.div
                   key={prod.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                  initial={{
+                    opacity: 0,
+                    x: -34,
+                    clipPath: 'inset(0 28% 0 0 round 6px)',
+                  }}
+                  whileInView={{
+                    opacity: 1,
+                    x: 0,
+                    clipPath: 'inset(0 0% 0 0 round 6px)',
+                  }}
+                  viewport={{ once: true, amount: 0.14 }}
+                  exit={{ opacity: 0, x: 18 }}
+                  transition={{
+                    duration: 0.88,
+                    delay: (idx % 3) * 0.11,
+                    ease: EASE_EDITORIAL,
+                  }}
                   className={styles.productCardMotionWrap}
                 >
                   <RenzenProductCard product={prod} />
@@ -123,3 +148,5 @@ export default function OurCoffeeCollection({
     </section>
   );
 }
+
+export default memo(OurCoffeeCollection);

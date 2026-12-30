@@ -1,26 +1,19 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import { prisma } from '@/lib/prisma';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { proxyToBackend, requireAdminSession } from '@/lib/backend';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { id } = req.query;
+  const messageId = Array.isArray(id) ? id[0] : id;
 
-  if (typeof id !== 'string') {
-    return res.status(400).json({ error: 'Invalid ID' });
+  if (!messageId) {
+    return res.status(400).json({ error: 'Invalid message ID' });
   }
 
   if (req.method === 'PUT') {
-    try {
-      const message = await prisma.message.update({
-        where: { id },
-        data: {
-          isRead: true,
-        }
-      });
-      return res.status(200).json(message);
-    } catch {
-      return res.status(500).json({ error: 'Failed to update message' });
-    }
+    if (!(await requireAdminSession(req, res))) return;
+    return proxyToBackend(req, res, `/api/messages/${encodeURIComponent(messageId)}`);
   }
 
-  return res.status(405).json({ error: 'Method not allowed' });
+  res.setHeader('Allow', ['PUT']);
+  return res.status(405).end(`Method ${req.method} Not Allowed`);
 }

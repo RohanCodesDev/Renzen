@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import EditorialDepthCard from '@/components/ui/EditorialDepthCard';
 import FadeInSection from '@/components/ui/FadeInSection';
 import styles from '@/styles/ParamannaHome.module.css';
 
@@ -57,21 +58,29 @@ export default function RenzenBanner() {
           aria-label="Featured Renzen Teas and Coffees"
         >
           {RENZEN_BENTO_ITEMS.map((item) => (
-            <Link
-              key={item.alt}
-              href="/renzen"
-              className={`${styles.bentoTile} ${item.tileClass}`}
-              title={item.alt}
-            >
-              <Image
-                src={item.src}
-                alt={item.alt}
-                fill
-                sizes={item.sizes}
-                loading="lazy"
-                className={styles.bentoImg}
-              />
-            </Link>
+            <div key={item.alt} className={item.tileClass}>
+              <EditorialDepthCard
+                className={styles.bentoTileDepth}
+                glowColor="rgba(255, 224, 165, 0.28)"
+                maxTilt={3.5}
+              >
+                <Link
+                  href="/renzen"
+                  className={styles.bentoTile}
+                  title={item.alt}
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes={item.sizes}
+                    loading="lazy"
+                    className={styles.bentoImg}
+                  />
+                  <span className={styles.bentoCaption}>{item.alt}</span>
+                </Link>
+              </EditorialDepthCard>
+            </div>
           ))}
         </motion.div>
 

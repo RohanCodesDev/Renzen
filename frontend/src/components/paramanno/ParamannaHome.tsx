@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import TopSearch from './TopSearch';
 import HeroSection from './HeroSection';
@@ -10,19 +10,22 @@ const BestSelling = dynamic(() => import('./BestSelling'));
 const RenzenBanner = dynamic(() => import('./RenzenBanner'));
 const ParamannaFooter = dynamic(() => import('./ParamannaFooter'));
 
-export default function ParamannaHome() {
+function ParamannaHome() {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   return (
     <div className={styles.wrapper}>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <TopSearch
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSelectCategory={setActiveCategory}
       />
 
-      <main>
+      <main id="main-content">
         <div className={styles.heroFold}>
           <HeroSection />
           <TrustStrip />
@@ -41,3 +44,5 @@ export default function ParamannaHome() {
     </div>
   );
 }
+
+export default memo(ParamannaHome);

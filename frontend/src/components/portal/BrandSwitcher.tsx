@@ -12,7 +12,7 @@ export default function BrandSwitcher({ currentBrand }: BrandSwitcherProps) {
       <div className={styles.container}>
         <div className={styles.houseLabel}>
           <Sparkles size={13} className={styles.houseIcon} />
-          <span>The House of Paramanno</span>
+          <span>The House of Paramanna</span>
         </div>
 
         <div className={styles.toggleGroup}>

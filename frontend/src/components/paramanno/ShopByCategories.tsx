@@ -1,7 +1,9 @@
+import { memo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { EASE_EDITORIAL } from '@/lib/motion';
+import EditorialDepthCard from '@/components/ui/EditorialDepthCard';
 import FadeInSection from '@/components/ui/FadeInSection';
 import styles from '@/styles/ParamannaHome.module.css';
 
@@ -42,7 +44,7 @@ const CATEGORY_CARDS = [
   },
 ];
 
-export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesProps) {
+function ShopByCategories({ onSelectCategory }: ShopByCategoriesProps) {
   const handleSelect = (category: string) => {
     onSelectCategory?.(category);
     document.getElementById('provisions')?.scrollIntoView({ behavior: 'smooth' });
@@ -64,19 +66,31 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
           {CATEGORY_CARDS.map((cat, idx) => (
             <motion.div
               key={cat.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              initial={{
+                opacity: 0,
+                x: -36,
+                clipPath: 'inset(0 36% 0 0 round 6px)',
+              }}
+              whileInView={{
+                opacity: 1,
+                x: 0,
+                clipPath: 'inset(0 0% 0 0 round 6px)',
+              }}
+              viewport={{ once: true, amount: 0.18 }}
               transition={{
-                duration: 0.48,
-                delay: idx * 0.05,
+                duration: 0.92,
+                delay: idx * 0.09,
                 ease: EASE_EDITORIAL,
               }}
               className={styles.catRowMotionWrap}
             >
               {cat.href ? (
                 <Link href={cat.href} className={styles.catRowCard}>
-                  <div className={styles.catRowImgWrap}>
+                  <EditorialDepthCard
+                    className={styles.catRowImgWrap}
+                    glowColor="rgba(255, 224, 165, 0.24)"
+                    maxTilt={3}
+                  >
                     <Image
                       src={cat.image}
                       alt={cat.title}
@@ -85,7 +99,7 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
                       loading="lazy"
                       className={styles.catRowImg}
                     />
-                  </div>
+                  </EditorialDepthCard>
                   <span className={styles.catRowLabel}>{cat.title}</span>
                 </Link>
               ) : (
@@ -94,7 +108,11 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
                   onClick={() => handleSelect(cat.category!)}
                   className={styles.catRowCard}
                 >
-                  <div className={styles.catRowImgWrap}>
+                  <EditorialDepthCard
+                    className={styles.catRowImgWrap}
+                    glowColor="rgba(255, 224, 165, 0.24)"
+                    maxTilt={3}
+                  >
                     <Image
                       src={cat.image}
                       alt={cat.title}
@@ -103,7 +121,7 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
                       loading="lazy"
                       className={styles.catRowImg}
                     />
-                  </div>
+                  </EditorialDepthCard>
                   <span className={styles.catRowLabel}>{cat.title}</span>
                 </button>
               )}
@@ -114,3 +132,5 @@ export default function ShopByCategories({ onSelectCategory }: ShopByCategoriesP
     </section>
   );
 }
+
+export default memo(ShopByCategories);

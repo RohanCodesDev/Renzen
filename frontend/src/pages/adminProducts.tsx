@@ -5,6 +5,7 @@ import { Plus, Edit2, Trash2, X } from 'lucide-react';
 import styles from '@/styles/Admin.module.css';
 import Image from 'next/image';
 import { useToast } from '@/context/ToastContext';
+import { invalidateCatalogProductsCache } from '@/lib/productCache';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -14,17 +15,27 @@ export default function AdminProducts() {
   const { showToast } = useToast();
   const [isAddingNewSubCat, setIsAddingNewSubCat] = useState(false);
   const [isCategoryLocked, setIsCategoryLocked] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [cdnConfigured, setCdnConfigured] = useState<boolean | null>(null);
+  const [uploadNotice, setUploadNotice] = useState('');
   const [formData, setFormData] = useState<Partial<Product>>({
     name: '', subtitle: '', price: 0, image: '', category: 'Coffee', subCategory: ''
   });
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchInitialData = async () => {
       try {
-        const res = await fetch('/api/products');
-        if (res.ok) {
-          const data = await res.json();
+        const [productsRes, uploadStatusRes] = await Promise.all([
+          fetch('/api/products'),
+          fetch('/api/uploads'),
+        ]);
+        if (productsRes.ok) {
+          const data = await productsRes.json();
           setProducts(data);
+        }
+        if (uploadStatusRes.ok) {
+          const statusData = await uploadStatusRes.json();
+          setCdnConfigured(Boolean(statusData?.configured));
         }
       } catch (error) {
         console.error('Failed to fetch products', error);
@@ -32,12 +43,89 @@ export default function AdminProducts() {
         setIsLoading(false);
       }
     };
-    fetchProducts();
+    fetchInitialData();
   }, []);
+
+  const compressImageToWebp = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Unable to read image file.'));
+      reader.onload = () => {
+        const rawDataUrl = typeof reader.result === 'string' ? reader.result : '';
+        if (!rawDataUrl) {
+          reject(new Error('Empty image data.'));
+          return;
+        }
+        if (file.type === 'image/svg+xml') {
+          resolve(rawDataUrl);
+          return;
+        }
+
+        const img = new window.Image();
+        img.onerror = () => resolve(rawDataUrl);
+        img.onload = () => {
+          const maxDim = 1400;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(rawDataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const webpUrl = canvas.toDataURL('image/webp', 0.82);
+          resolve(webpUrl.startsWith('data:image/webp') ? webpUrl : canvas.toDataURL('image/jpeg', 0.84));
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleImageFileSelect = async (file: File) => {
+    setUploadNotice('');
+    setIsUploadingImage(true);
+    const originalFileSizeKb = Math.max(1, Math.round(file.size / 1024));
+    try {
+      const preparedDataUrl = await compressImageToWebp(file);
+      const res = await fetch('/api/uploads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl: preparedDataUrl }),
+      });
+      const data = await res.json().catch(() => null);
+
+      if (res.ok && data?.url) {
+        const finalSizeKb = data?.webpBytes
+          ? Math.max(1, Math.round(Number(data.webpBytes) / 1024))
+          : originalFileSizeKb;
+        setFormData((prev) => ({ ...prev, image: data.url }));
+        const hostedLabel =
+          data.hosted === 'cloudinary'
+            ? 'Hosted on Cloudinary CDN'
+            : 'Compressed WebP ready (CDN keys optional in backend/.env)';
+        setCdnConfigured(data.hosted === 'cloudinary');
+        setUploadNotice(`${hostedLabel} · ${originalFileSizeKb} KB → ${finalSizeKb} KB WebP`);
+        showToast(
+          data.hosted === 'cloudinary'
+            ? `Uploaded as WebP (${finalSizeKb} KB) to CDN!`
+            : `Converted to WebP (${originalFileSizeKb} KB → ${finalSizeKb} KB)!`
+        );
+      } else {
+        showToast(data?.error || 'Image upload failed.');
+      }
+    } catch {
+      showToast('Failed to process selected image.');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
 
   const openAddModal = (initialCategory?: string) => {
     setEditingId(null);
     setFormData({ name: '', subtitle: '', price: 0, image: '', category: initialCategory || 'Coffee', subCategory: '' });
+    setUploadNotice('');
     setIsAddingNewSubCat(false);
     setIsCategoryLocked(!!initialCategory);
     setIsModalOpen(true);
@@ -45,6 +133,7 @@ export default function AdminProducts() {
 
   const openEditModal = (product: Product) => {
     setEditingId(product.id);
+    setUploadNotice('');
     setFormData({
       name: product.name,
       subtitle: product.subtitle,
@@ -63,6 +152,7 @@ export default function AdminProducts() {
     try {
       const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
       if (res.ok) {
+        invalidateCatalogProductsCache();
         setProducts(products.filter(p => p.id !== id));
         showToast('Product removed successfully!');
       } else {
@@ -90,9 +180,13 @@ export default function AdminProducts() {
           body: JSON.stringify(payload)
         });
         if (res.ok) {
+          invalidateCatalogProductsCache();
           const updatedProduct = await res.json();
           setProducts(products.map(p => p.id === editingId ? updatedProduct : p));
           showToast('Product updated successfully!');
+        } else {
+          const errData = await res.json().catch(() => null);
+          showToast(errData?.error || 'Failed to update product.');
         }
       } else {
         const res = await fetch('/api/products', {
@@ -101,9 +195,13 @@ export default function AdminProducts() {
           body: JSON.stringify(payload)
         });
         if (res.ok) {
+          invalidateCatalogProductsCache();
           const newProduct = await res.json();
           setProducts([newProduct, ...products]);
           showToast('New product added successfully!');
+        } else {
+          const errData = await res.json().catch(() => null);
+          showToast(errData?.error || 'Failed to add product.');
         }
       }
     } catch {
@@ -114,14 +212,22 @@ export default function AdminProducts() {
     setFormData({ name: '', subtitle: '', price: 0, image: '', category: 'Coffee', subCategory: '' });
   };
 
+  const presetSubCategories: Record<string, string[]> = {
+    Tea: ['First Flush', 'Matcha', 'Green Tea', 'Spiced & Floral'],
+    Matcha: ['Matcha'],
+    Coffee: ['Single Origin', 'Cold Brew', 'Dark Roast', 'Espresso'],
+    Organic: ['Seeds', 'Ghee', 'Honey', 'Millets', 'Spices', 'Oils', 'Others'],
+  };
+
   const availableSubCategories = Array.from(
-    new Set(
-      products
+    new Set([
+      ...(presetSubCategories[formData.category || ''] || []),
+      ...products
         .filter(p => p.category === formData.category)
         .map(p => p.subCategory)
-        .filter(Boolean)
-    )
-  ) as string[];
+        .filter((sc): sc is string => Boolean(sc))
+    ])
+  );
 
   // Group products by category, then by subCategory
   const groupedProducts = products.reduce((acc, product) => {
@@ -340,19 +446,44 @@ export default function AdminProducts() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--brown-dark)' }}>Product Image</label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--brown-dark)' }}>
+                    Product Image URL or Upload
+                  </label>
+                  {cdnConfigured !== null && (
+                    <span
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 600,
+                        color: cdnConfigured ? 'var(--matcha)' : 'var(--brown-mid)',
+                      }}
+                    >
+                      {cdnConfigured ? 'Auto WebP · Cloudinary CDN' : 'Auto WebP Active'}
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="url"
+                  placeholder="https://res.cloudinary.com/... or https://images.unsplash.com/..."
+                  className={styles.searchBar}
+                  style={{ width: '100%' }}
+                  value={formData.image && !formData.image.startsWith('data:') ? formData.image : ''}
+                  onChange={e => {
+                    setUploadNotice('');
+                    setFormData({...formData, image: e.target.value});
+                  }}
+                />
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   <input 
-                    required={!formData.image}
                     type="file" 
                     accept="image/*"
+                    disabled={isUploadingImage}
                     className={styles.searchBar} 
                     style={{ flex: 1, padding: '0.4rem 1rem' }} 
                     onChange={e => {
                       const file = e.target.files?.[0];
                       if (file) {
-                        const url = URL.createObjectURL(file);
-                        setFormData({...formData, image: url});
+                        void handleImageFileSelect(file);
                       }
                     }} 
                   />
@@ -362,12 +493,17 @@ export default function AdminProducts() {
                     </div>
                   )}
                 </div>
+                {(isUploadingImage || uploadNotice) && (
+                  <p style={{ fontSize: '0.76rem', color: 'var(--brown-mid)', margin: 0 }}>
+                    {isUploadingImage ? 'Converting to WebP & optimizing...' : uploadNotice}
+                  </p>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
                 <button type="button" className={styles.btnAdmin} onClick={() => setIsModalOpen(false)}>Cancel</button>
-                <button type="submit" className={`${styles.btnAdmin} ${styles.btnPrimary}`}>
-                  {editingId ? 'Save Changes' : '🚀 Launch Product'}
+                <button type="submit" disabled={isUploadingImage} className={`${styles.btnAdmin} ${styles.btnPrimary}`}>
+                  {isUploadingImage ? 'Uploading Image...' : editingId ? 'Save Changes' : '🚀 Launch Product'}
                 </button>
               </div>
             </form>

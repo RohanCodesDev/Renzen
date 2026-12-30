@@ -9,7 +9,7 @@
   background-color: #231B15;
   color: #FFFCE6;
   padding: 6.25rem 0 2.5rem;
-  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
 }
 
 .waveDivider {
@@ -122,7 +122,7 @@
   border-radius: 6px;
   background: linear-gradient(135deg, #A36629, #7D4817);
   color: #FFFCE6;
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -130,7 +130,7 @@
 }
 
 .brandName {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.38rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -140,9 +140,10 @@
 
 .brandDesc {
   margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.68;
-  color: rgba(255, 252, 230, 0.7);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: rgba(255, 252, 230, 0.84);
 }
 
 .socialRow {
@@ -177,7 +178,7 @@
 }
 
 .colTitle {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -197,10 +198,10 @@
 
 .linkAnchor,
 .linkAnchorBtn {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.85rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
   font-weight: 400;
-  color: rgba(255, 252, 230, 0.68);
+  color: rgba(255, 252, 230, 0.82);
   text-decoration: none;
   background: none;
   border: none;
@@ -227,7 +228,8 @@
 .copyright,
 .tagline {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
+  font-weight: 400;
   color: rgba(255, 252, 230, 0.56);
 }
 

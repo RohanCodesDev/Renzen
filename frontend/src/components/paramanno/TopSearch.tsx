@@ -22,8 +22,8 @@ const SEARCH_SUGGESTIONS = [
   { name: 'Kashmiri Mongra Saffron', tag: 'Spices', category: 'Spices', href: '#provisions' },
   { name: 'Wood-Churned Mustard Oil', tag: 'Oils', category: 'Oils', href: '#provisions' },
   { name: 'Lakadong Heirloom Turmeric', tag: 'Spices', category: 'Spices', href: '#provisions' },
-  { name: 'Darjeeling First Flush Tea', tag: 'Renzen', category: '', href: '/tea' },
-  { name: 'Ethiopian Single-Origin Coffee', tag: 'Renzen', category: '', href: '/coffees' },
+  { name: 'Darjeeling First Flush Tea', tag: 'Renzen', category: '', href: '/renzen#tea-palette' },
+  { name: 'Ethiopian Single-Origin Coffee', tag: 'Renzen', category: '', href: '/renzen#coffee-collection' },
 ];
 
 export default function TopSearch({

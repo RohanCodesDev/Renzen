@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -16,14 +16,18 @@ import {
   X,
 } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
+import { fetchCatalogProducts } from '@/lib/productCache';
 import {
   COFFEE_COLLECTION_ITEMS,
+  splitRenzenCatalogFromDb,
   TEA_PALETTE_ITEMS,
+  type RenzenCatalogItem,
 } from '@/data/renzenProducts';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useChecklist } from '@/context/ChecklistContext';
 import { SlideNav } from '@/components/ui/slide-nav';
+import EditorialDepthCard from '@/components/ui/EditorialDepthCard';
 import FadeInSection from '@/components/ui/FadeInSection';
 import styles from '@/styles/RenzenLanding.module.css';
 
@@ -116,8 +120,6 @@ const TRUST_ITEMS = [
   'Zero Preservatives',
 ];
 
-const SEARCHABLE_RENZEN_ITEMS = [...TEA_PALETTE_ITEMS, ...COFFEE_COLLECTION_ITEMS];
-
 const NAV_ITEMS = [
   {
     label: 'Teas',
@@ -148,7 +150,16 @@ export default function RenzenLanding() {
 
   const headerRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
   const sisterSectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroCopyY = useTransform(heroScrollProgress, [0, 1], [0, -16]);
+  const heroTileEvenY = useTransform(heroScrollProgress, [0, 1], [0, -14]);
+  const heroTileOddY = useTransform(heroScrollProgress, [0, 1], [0, 12]);
 
   const { scrollYProgress } = useScroll({
     target: sisterSectionRef,
@@ -160,6 +171,31 @@ export default function RenzenLanding() {
   const { totalCount, openCart } = useCart();
   const prevCountRef = useRef(totalCount);
   const { totalCount: checklistCount, openChecklist } = useChecklist();
+  const [dbTeaItems, setDbTeaItems] = useState<RenzenCatalogItem[] | null>(null);
+  const [dbCoffeeItems, setDbCoffeeItems] = useState<RenzenCatalogItem[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchCatalogProducts().then((data) => {
+      if (cancelled || !data) return;
+      const { teaItems, coffeeItems } = splitRenzenCatalogFromDb(data);
+      if (teaItems.length > 0) setDbTeaItems(teaItems);
+      if (coffeeItems.length > 0) setDbCoffeeItems(coffeeItems);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const teaCatalog = useMemo(
+    () => (dbTeaItems && dbTeaItems.length > 0 ? dbTeaItems : TEA_PALETTE_ITEMS),
+    [dbTeaItems]
+  );
+  const coffeeCatalog = useMemo(
+    () => (dbCoffeeItems && dbCoffeeItems.length > 0 ? dbCoffeeItems : COFFEE_COLLECTION_ITEMS),
+    [dbCoffeeItems]
+  );
+  const combinedCatalog = useMemo(() => [...teaCatalog, ...coffeeCatalog], [teaCatalog, coffeeCatalog]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -202,16 +238,19 @@ export default function RenzenLanding() {
   const repeatedTrustGroup = [...TRUST_ITEMS, ...TRUST_ITEMS];
 
   const searchSuggestions = searchQuery.trim()
-    ? SEARCHABLE_RENZEN_ITEMS.filter(
+    ? combinedCatalog.filter(
         (p) =>
           p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           p.filterCategory.toLowerCase().includes(searchQuery.toLowerCase()) ||
           p.category.toLowerCase().includes(searchQuery.toLowerCase())
       )
-    : SEARCHABLE_RENZEN_ITEMS.slice(0, 6);
+    : combinedCatalog.slice(0, 6);
 
   return (
     <div className={styles.wrapper}>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {/* ── FLOATING PILL NAVBAR (MATCHING PARAMANNA) ──────────── */}
       <header ref={headerRef} className={styles.headerWrapper}>
         <div className={`${styles.floatingBar} ${scrolled ? styles.floatingBarScrolled : ''}`}>
@@ -322,10 +361,10 @@ export default function RenzenLanding() {
                   onSubmit={(e) => {
                     e.preventDefault();
                     setSearchOpen(false);
-                    const hasCoffeeMatch = COFFEE_COLLECTION_ITEMS.some((c) =>
+                    const hasCoffeeMatch = coffeeCatalog.some((c) =>
                       c.name.toLowerCase().includes(searchQuery.toLowerCase())
                     );
-                    const hasTeaMatch = TEA_PALETTE_ITEMS.some((t) =>
+                    const hasTeaMatch = teaCatalog.some((t) =>
                       t.name.toLowerCase().includes(searchQuery.toLowerCase())
                     );
                     const targetId = hasCoffeeMatch && !hasTeaMatch ? 'coffee-collection' : 'tea-palette';
@@ -462,19 +501,19 @@ export default function RenzenLanding() {
         )}
       </header>
 
-      <main>
+      <main id="main-content">
         {/* ── 1. FULL-VIEWPORT HERO + DARK FOREST MARQUEE FOLD ─── */}
         <div className={styles.heroFold}>
-          <section className={styles.heroSection}>
+          <section ref={heroSectionRef} className={styles.heroSection}>
             <div className={styles.heroSplit}>
-              <div className={styles.heroContentCol}>
+              <motion.div className={styles.heroContentCol} style={{ y: heroCopyY }}>
                 <h1 className={styles.heroTitle}>
                   <span className={styles.headlineMask}>
                     <motion.span
                       className={styles.headlineLineInner}
-                      initial={{ y: '100%' }}
+                      initial={{ y: '105%' }}
                       animate={{ y: '0%' }}
-                      transition={{ duration: 0.6, delay: 0, ease: EASE_EDITORIAL }}
+                      transition={{ duration: 0.72, delay: 0, ease: EASE_EDITORIAL }}
                     >
                       Artisanal <em className={styles.heroTitleItalic}>Teas</em> &amp;
                     </motion.span>
@@ -482,9 +521,9 @@ export default function RenzenLanding() {
                   <span className={styles.headlineMask}>
                     <motion.span
                       className={styles.headlineLineInner}
-                      initial={{ y: '100%' }}
+                      initial={{ y: '105%' }}
                       animate={{ y: '0%' }}
-                      transition={{ duration: 0.6, delay: 0.08, ease: EASE_EDITORIAL }}
+                      transition={{ duration: 0.72, delay: 0.1, ease: EASE_EDITORIAL }}
                     >
                       Single-Origin <em className={styles.heroTitleItalic}>Coffees</em>.
                     </motion.span>
@@ -493,9 +532,9 @@ export default function RenzenLanding() {
 
                 <motion.p
                   className={styles.heroSubtext}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.16, ease: EASE_EDITORIAL }}
+                  transition={{ duration: 0.65, delay: 0.18, ease: EASE_EDITORIAL }}
                 >
                   Mindfully plucked first flushes from Darjeeling, shade-grown
                   ceremonial Uji matcha, and small-batch estate roasts crafted
@@ -504,9 +543,9 @@ export default function RenzenLanding() {
 
                 <motion.div
                   className={styles.heroCtasRow}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.22, ease: EASE_EDITORIAL }}
+                  transition={{ duration: 0.65, delay: 0.25, ease: EASE_EDITORIAL }}
                 >
                   <a href="#tea-palette" className={styles.heroPrimaryBtn}>
                     <span>Explore Teas</span>
@@ -520,32 +559,52 @@ export default function RenzenLanding() {
                     Explore Coffees
                   </a>
                 </motion.div>
-              </div>
+              </motion.div>
 
               <div className={styles.heroBento} aria-label="Featured Renzen Brews">
                 {HERO_BENTO_ITEMS.map((item, idx) => (
-                  <motion.a
+                  <motion.div
                     key={item.alt}
-                    href={item.href}
-                    className={`${styles.bentoTile} ${item.tileClass}`}
-                    title={item.alt}
-                    initial={{ opacity: 0, scale: 1.06 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    className={item.tileClass}
+                    style={{ y: idx % 2 === 0 ? heroTileEvenY : heroTileOddY }}
+                    initial={{
+                      opacity: 0,
+                      scale: 1.08,
+                      clipPath: 'inset(14% 0% 0% 0% round 6px)',
+                    }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      clipPath: 'inset(0% 0% 0% 0% round 6px)',
+                    }}
                     transition={{
-                      duration: 0.55,
-                      delay: 0.12 + idx * 0.06,
+                      duration: 0.72,
+                      delay: 0.14 + idx * 0.065,
                       ease: EASE_EDITORIAL,
                     }}
                   >
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      fill
-                      sizes={item.sizes}
-                      className={styles.bentoImg}
-                      priority={item.priority}
-                    />
-                  </motion.a>
+                    <EditorialDepthCard
+                      className={styles.bentoTileDepth}
+                      glowColor="rgba(218, 240, 210, 0.26)"
+                      maxTilt={3.5}
+                    >
+                      <a
+                        href={item.href}
+                        className={styles.bentoTile}
+                        title={item.alt}
+                      >
+                        <Image
+                          src={item.src}
+                          alt={item.alt}
+                          fill
+                          sizes={item.sizes}
+                          className={styles.bentoImg}
+                          priority={item.priority}
+                        />
+                        <span className={styles.bentoCaption}>{item.alt}</span>
+                      </a>
+                    </EditorialDepthCard>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -584,6 +643,7 @@ export default function RenzenLanding() {
           onSelectCategory={setActiveTeaFilter}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          items={teaCatalog}
         />
 
         {/* ── 3. OUR COFFEE COLLECTION ────────────────────────── */}
@@ -592,6 +652,7 @@ export default function RenzenLanding() {
           onSelectCategory={setActiveCoffeeFilter}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          items={coffeeCatalog}
         />
 
         {/* ── 4. SISTER ATELIER PARAMANNA MIRRORED BENTO SPLIT ──── */}
@@ -603,21 +664,29 @@ export default function RenzenLanding() {
               aria-label="Featured Paramanna Organic Pantry"
             >
               {PARAMANNA_BENTO_ITEMS.map((item) => (
-                <Link
-                  key={item.alt}
-                  href="/paramanna"
-                  className={`${styles.bentoTile} ${item.tileClass}`}
-                  title={item.alt}
-                >
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    sizes={item.sizes}
-                    loading="lazy"
-                    className={styles.bentoImg}
-                  />
-                </Link>
+                <div key={item.alt} className={item.tileClass}>
+                  <EditorialDepthCard
+                    className={styles.bentoTileDepth}
+                    glowColor="rgba(218, 240, 210, 0.26)"
+                    maxTilt={3.5}
+                  >
+                    <Link
+                      href="/paramanna"
+                      className={styles.bentoTile}
+                      title={item.alt}
+                    >
+                      <Image
+                        src={item.src}
+                        alt={item.alt}
+                        fill
+                        sizes={item.sizes}
+                        loading="lazy"
+                        className={styles.bentoImg}
+                      />
+                      <span className={styles.bentoCaption}>{item.alt}</span>
+                    </Link>
+                  </EditorialDepthCard>
+                </div>
               ))}
             </motion.div>
 
@@ -673,8 +742,8 @@ export default function RenzenLanding() {
           {
             title: 'Atelier',
             links: [
-              { name: 'Tea Storefront', href: '/tea' },
-              { name: 'Coffee Storefront', href: '/coffees' },
+              { name: 'Tea Palette', href: '/renzen#tea-palette' },
+              { name: 'Coffee Collection', href: '/renzen#coffee-collection' },
               { name: 'Saved Checklist', onClick: openChecklist },
               { name: 'Your Cart', onClick: openCart },
             ],

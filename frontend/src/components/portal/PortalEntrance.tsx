@@ -41,7 +41,7 @@ export default function PortalEntrance({ showSplash = false }: PortalEntrancePro
               <Sparkles size={16} /> Welcome to the Heritage
             </span>
             <h1 className={styles.splashTitle}>
-              The House of <span className={styles.splashGold}>Paramanno</span>
+              The House of <span className={styles.splashGold}>Paramanna</span>
             </h1>
             <p className={styles.splashSubtitle}>
               Two distinct ateliers. One unwavering commitment to purity, craft, and mindful living.
@@ -63,7 +63,7 @@ export default function PortalEntrance({ showSplash = false }: PortalEntrancePro
             <Sparkles size={20} className={styles.crestIcon} />
             <div>
               <span className={styles.crestSuper}>Curated By</span>
-              <h2 className={styles.crestTitle}>THE HOUSE OF PARAMANNO</h2>
+              <h2 className={styles.crestTitle}>THE HOUSE OF PARAMANNA</h2>
             </div>
           </div>
           <p className={styles.crestTagline}>Select your destination atelier below</p>
@@ -130,7 +130,7 @@ export default function PortalEntrance({ showSplash = false }: PortalEntrancePro
               <Sun size={14} /> Heritage Organic Foods
             </div>
 
-            <h2 className={styles.brandName}>PARAMANNO</h2>
+            <h2 className={styles.brandName}>PARAMANNA</h2>
             <p className={styles.brandStatement}>
               Time-honored Vedic wellness. Authentic A2 Bilona cow ghee, unfiltered wild forest honey, and sun-dried superfood seeds.
             </p>

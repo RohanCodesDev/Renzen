@@ -25,8 +25,6 @@ export { default as AdminLayout } from './layout/AdminLayout';
 export { default as CartDrawer } from './ui/CartDrawer';
 export { default as MirrorBackground } from './ui/MirrorBackground';
 export { default as ProductCard } from './ui/ProductCard';
-export { default as TeaProducts } from './ui/TeaProducts';
-export { default as CoffeeProducts } from './ui/CoffeeProducts';
 export { default as ContactWidget } from './ui/ContactWidget';
 export { default as CustomCursor } from './ui/CustomCursor';
 export { default as MagneticButton } from './ui/MagneticButton';

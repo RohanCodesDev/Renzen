@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { Leaf, Menu, User, X } from 'lucide-react';
+import { Bookmark, Leaf, Menu, User, X } from 'lucide-react';
 import styles from './Navbar.module.css';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
+import { useChecklist } from '@/context/ChecklistContext';
 
 const NAV_LINKS = [
-  { label: 'Teas', href: '/tea' },
-  { label: 'Coffees', href: '/coffees' },
+  { label: 'Teas', href: '/renzen#tea-palette' },
+  { label: 'Coffees', href: '/renzen#coffee-collection' },
   { label: 'Organics', href: '/paramanna' },
   { label: 'Renzen', href: '/renzen' },
   { label: 'House', href: '/' },
@@ -18,6 +19,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { isAuthenticated, user, openAuthModal } = useAuth();
   const { totalCount, openCart } = useCart();
+  const { totalCount: checklistCount, openChecklist } = useChecklist();
   const prevCountRef = useRef(totalCount);
   const [bump, setBump] = useState(false);
 
@@ -86,6 +88,19 @@ export default function Navbar() {
           <button
             type="button"
             className={styles.actionBtn}
+            onClick={openChecklist}
+            aria-label={`Open checklist, ${checklistCount} saved items`}
+            title="Saved Checklist"
+          >
+            <Bookmark size={18} />
+            {checklistCount > 0 && (
+              <span className={styles.cartBadge}>{checklistCount}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className={styles.actionBtn}
             onClick={openCart}
             aria-label={`Open cart, ${totalCount} items`}
           >
@@ -100,7 +115,7 @@ export default function Navbar() {
             )}
           </button>
 
-          <Link href="/renzen#collection" className={`btn btn-primary hide-mobile ${styles.shopBtn}`}>
+          <Link href="/renzen#tea-palette" className={`btn btn-primary hide-mobile ${styles.shopBtn}`}>
             Shop Now
           </Link>
 

@@ -1,7 +1,6 @@
 import NextAuth, { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { prisma } from '@/lib/prisma';
-import { isValidEmail, normalizeEmail, verifyPassword } from '@/lib/auth';
+import { getBackendUrl, getInternalHeaders } from '@/lib/backend';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -17,57 +16,43 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const email = normalizeEmail(credentials.email);
-        if (!isValidEmail(email)) {
-          return null;
-        }
-
-        const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL || 'admin@renzen.com');
-        const adminPassword = process.env.ADMIN_PASSWORD || 'renzen123';
-
-        if (email === adminEmail && credentials.password === adminPassword) {
-          return {
-            id: 'admin-1',
-            name: 'Renzen Admin',
-            email: adminEmail,
-            role: 'admin',
-          };
-        }
-
-        // Reject customer accounts when attempting admin-only portal login
-        if (credentials.loginType === 'admin') {
-          return null;
-        }
-
         try {
-          const customer = await prisma.customer.findUnique({
-            where: { email },
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              passwordHash: true,
-              role: true,
-            },
+          const response = await fetch(`${getBackendUrl()}/api/auth/login`, {
+            method: 'POST',
+            headers: getInternalHeaders(),
+            body: JSON.stringify({
+              email: credentials.email,
+              password: credentials.password,
+              loginType: credentials.loginType,
+            }),
+            signal: AbortSignal.timeout(12_000),
           });
 
-          if (!customer || !customer.passwordHash) {
+          if (!response.ok) {
             return null;
           }
 
-          const isMatch = verifyPassword(credentials.password, customer.passwordHash);
-          if (!isMatch) {
+          const data = (await response.json()) as {
+            user?: {
+              id: string;
+              name: string;
+              email: string;
+              role?: string;
+            };
+          };
+
+          if (!data.user) {
             return null;
           }
 
           return {
-            id: customer.id,
-            name: customer.name,
-            email: customer.email,
-            role: customer.role || 'customer',
+            id: data.user.id,
+            name: data.user.name,
+            email: data.user.email,
+            role: data.user.role || 'customer',
           };
         } catch (err) {
-          console.error('Auth authorize error:', err);
+          console.error('NextAuth authorize backend error:', err);
           return null;
         }
       },
@@ -102,7 +87,9 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/signin',
   },
-  secret: process.env.NEXTAUTH_SECRET || 'fallback-secret-for-development',
+  secret:
+    process.env.NEXTAUTH_SECRET ||
+    (process.env.NODE_ENV !== 'production' ? 'dev-only-secret' : undefined),
 };
 
 export default NextAuth(authOptions);

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { Product } from '@/data';
 
 export interface CartItem {
@@ -127,9 +127,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setAppliedCoupon(null);
   }, []);
 
-  const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
-  
+  const totalCount = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items]);
+  const subtotal = useMemo(() => items.reduce((sum, i) => sum + i.product.price * i.quantity, 0), [items]);
+
   const discountRate = appliedCoupon ? (VALID_COUPONS[appliedCoupon] || 0) : 0;
   const discount = Math.round(subtotal * discountRate);
   const totalPrice = Math.max(0, subtotal - discount);
@@ -137,29 +137,50 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const isFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
   const amountNeededForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - totalPrice);
 
+  const contextValue = useMemo(
+    () => ({
+      items,
+      totalCount,
+      subtotal,
+      discount,
+      totalPrice,
+      appliedCoupon,
+      freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+      amountNeededForFreeShipping,
+      isFreeShipping,
+      isOpen,
+      openCart,
+      closeCart,
+      addItem,
+      removeItem,
+      updateQty,
+      applyCoupon,
+      removeCoupon,
+      clearCart,
+    }),
+    [
+      items,
+      totalCount,
+      subtotal,
+      discount,
+      totalPrice,
+      appliedCoupon,
+      amountNeededForFreeShipping,
+      isFreeShipping,
+      isOpen,
+      openCart,
+      closeCart,
+      addItem,
+      removeItem,
+      updateQty,
+      applyCoupon,
+      removeCoupon,
+      clearCart,
+    ]
+  );
+
   return (
-    <CartContext.Provider
-      value={{
-        items,
-        totalCount,
-        subtotal,
-        discount,
-        totalPrice,
-        appliedCoupon,
-        freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
-        amountNeededForFreeShipping,
-        isFreeShipping,
-        isOpen,
-        openCart,
-        closeCart,
-        addItem,
-        removeItem,
-        updateQty,
-        applyCoupon,
-        removeCoupon,
-        clearCart,
-      }}
-    >
+    <CartContext.Provider value={contextValue}>
       {children}
     </CartContext.Provider>
   );

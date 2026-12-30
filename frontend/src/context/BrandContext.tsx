@@ -53,7 +53,7 @@ const BrandContext = createContext<BrandContextType | undefined>(undefined);
 
 function getRouteBrand(pathname: string): BrandMode {
   if (pathname.startsWith('/paramann')) return 'paramanno';
-  if (pathname.startsWith('/renzen') || pathname === '/tea' || pathname === '/coffees') return 'renzen';
+  if (pathname.startsWith('/renzen')) return 'renzen';
   return 'portal';
 }
 

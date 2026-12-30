@@ -1,29 +1,19 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import { prisma } from '@/lib/prisma';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { proxyToBackend, requireAdminSession } from '@/lib/backend';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { id } = req.query;
+  const orderId = Array.isArray(id) ? id[0] : id;
 
-  if (typeof id !== 'string') {
-    return res.status(400).json({ error: 'Invalid ID' });
+  if (!orderId) {
+    return res.status(400).json({ error: 'Invalid order ID' });
   }
 
   if (req.method === 'PUT') {
-    try {
-      const { status } = req.body;
-      const order = await prisma.order.update({
-        where: { id },
-        data: { status },
-        include: {
-          customer: true,
-          items: true
-        }
-      });
-      return res.status(200).json(order);
-    } catch {
-      return res.status(500).json({ error: 'Failed to update order status' });
-    }
+    if (!(await requireAdminSession(req, res))) return;
+    return proxyToBackend(req, res, `/api/orders/${encodeURIComponent(orderId)}`);
   }
 
-  return res.status(405).json({ error: 'Method not allowed' });
+  res.setHeader('Allow', ['PUT']);
+  return res.status(405).end(`Method ${req.method} Not Allowed`);
 }

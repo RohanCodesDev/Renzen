@@ -6,7 +6,7 @@
   background-color: #231B15;
   color: #FFFCE6;
   padding: 2.5rem 0;
-  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
 }
 
 .container {
@@ -25,7 +25,7 @@
 }
 
 .logoTitle {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: 0.18em;

@@ -84,44 +84,53 @@ export default function CartDrawer() {
       return;
     }
 
+    const shippingFee = isFreeShipping ? 0 : 60;
+    const finalTotal = totalPrice + shippingFee;
+
     setIsCheckingOut(true);
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          customerName: customerInfo.name,
-          customerEmail: customerInfo.email,
-          customerAddress: customerInfo.address,
-          total: totalPrice,
-          items: items.map(item => ({
+          customerName: customerInfo.name.trim(),
+          customerEmail: customerInfo.email.trim(),
+          customerAddress: customerInfo.address.trim(),
+          couponCode: appliedCoupon,
+          total: finalTotal,
+          items: items.map((item) => ({
             productName: item.product.name,
             qty: item.quantity,
-            price: item.product.price
-          }))
-        })
+            price: item.product.price,
+          })),
+        }),
       });
+      const data = await res.json().catch(() => null);
       if (res.ok) {
-        showToast('Order placed successfully!');
+        const orderLabel = data?.id ? `Order #${data.id}` : 'Order';
+        showToast(`${orderLabel} placed successfully! Check your email for confirmation.`);
         if (clearCart) clearCart();
         setShowCheckoutForm(false);
         setCustomerInfo({ name: '', email: '', address: '' });
         closeCart();
       } else {
-        showToast('Order received! Thank you for choosing The House of Paramanno.');
-        if (clearCart) clearCart();
-        setShowCheckoutForm(false);
-        closeCart();
+        showToast(data?.error || 'Could not place order. Please review your details and try again.');
       }
     } catch {
-      showToast('Order recorded successfully!');
-      if (clearCart) clearCart();
-      setShowCheckoutForm(false);
-      closeCart();
+      showToast('Unable to reach order service right now. Your cart has been saved.');
     } finally {
       setIsCheckingOut(false);
     }
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCart();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, closeCart]);
 
   const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
 
@@ -135,7 +144,13 @@ export default function CartDrawer() {
       />
 
       {/* Drawer */}
-      <aside className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ''}`} aria-label="Cart">
+      <aside
+        className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ''}`}
+        role="dialog"
+        aria-modal={isOpen}
+        aria-hidden={!isOpen}
+        aria-label="Shopping Cart"
+      >
         {/* Header */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>

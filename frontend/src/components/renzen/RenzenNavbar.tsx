@@ -48,10 +48,10 @@ export default function RenzenNavbar() {
           <nav className={`${styles.nav} hide-mobile`}>
             {[
               { label: 'All Sips', href: '/renzen' },
-              { label: 'Teas', href: '/renzen/tea' },
-              { label: 'Coffees', href: '/renzen/coffees' },
-              { label: 'Matcha', href: '/renzen/matcha' },
-              { label: 'Cold Brews', href: '/renzen/coffees#cold-brew' },
+              { label: 'Teas', href: '/renzen#tea-palette' },
+              { label: 'Coffees', href: '/renzen#coffee-collection' },
+              { label: 'Matcha', href: '/renzen#tea-palette' },
+              { label: 'Cold Brews', href: '/renzen#coffee-collection' },
             ].map(link => (
               <Link key={link.label} href={link.href} className={styles.navLink}>
                 {link.label}
@@ -61,9 +61,9 @@ export default function RenzenNavbar() {
 
           {/* Actions */}
           <div className={styles.actions}>
-            <button className={styles.actionBtn} aria-label="Search">
+            <Link href="/renzen#tea-palette" className={styles.actionBtn} aria-label="Search Tea & Coffee">
               <Search size={18} />
-            </button>
+            </Link>
 
             <button
               className={styles.cartBtn}
@@ -78,7 +78,7 @@ export default function RenzenNavbar() {
               )}
             </button>
 
-            <Link href="/renzen/tea" className={`btn btn-primary hide-mobile ${styles.shopBtn}`}>
+            <Link href="/renzen#tea-palette" className={`btn btn-primary hide-mobile ${styles.shopBtn}`}>
               Explore Drops
             </Link>
           </div>

@@ -66,7 +66,7 @@
   border-radius: 12px;
   padding: 2rem clamp(1.25rem, 3vw, 2rem);
   box-shadow: 0 24px 60px rgba(35, 27, 21, 0.18);
-  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
 }
 
 .authCardRenzen {
@@ -102,7 +102,7 @@
 }
 
 .cardTitle {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(1.55rem, 2.5vw, 1.9rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -112,8 +112,9 @@
 }
 
 .cardSubtitle {
-  font-size: 0.88rem;
-  line-height: 1.5;
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.52;
   color: var(--auth-muted);
   margin: 0;
 }
@@ -135,8 +136,8 @@
   color: var(--auth-muted);
   border-radius: 9999px;
   padding: 0.55rem 0.9rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.74rem;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -179,15 +180,16 @@
 }
 
 .fieldLabel {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--auth-ink);
 }
 
 .optionalHint {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 400;
   color: var(--auth-muted);
 }
 
@@ -205,8 +207,9 @@
   border: 1px solid var(--auth-border);
   background: rgba(255, 255, 255, 0.72);
   color: var(--auth-ink);
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 400;
   outline: none;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -246,10 +249,10 @@
   border: 1px solid var(--auth-btn-bg);
   background: var(--auth-btn-bg);
   color: var(--auth-btn-ink);
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.76rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
@@ -296,7 +299,7 @@
   color: #231B15;
   display: flex;
   flex-direction: column;
-  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
 }
 
 .pageShellRenzen {
@@ -334,7 +337,7 @@
 }
 
 .brandWordmarkLink {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -368,7 +371,7 @@
 }
 
 .accountHeading {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(1.9rem, 3.2vw, 2.55rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -378,7 +381,8 @@
 
 .accountEmailSub {
   margin: 0.35rem 0 0;
-  font-size: 0.9rem;
+  font-size: 1.06rem;
+  font-weight: 500;
   color: #5A4C3A;
 }
 
@@ -399,9 +403,9 @@
   border: 1px solid rgba(35, 27, 21, 0.22);
   background: transparent;
   color: #231B15;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
@@ -429,7 +433,7 @@
 }
 
 .panelTitle {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.2rem;
   font-weight: 700;
   margin: 0 0 1.15rem;
@@ -460,7 +464,7 @@
 }
 
 .statMiniVal {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 700;
   color: #231B15;

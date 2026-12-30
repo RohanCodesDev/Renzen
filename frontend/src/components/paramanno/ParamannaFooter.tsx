@@ -48,8 +48,8 @@ export default function ParamannaFooter({ onSelectCategory }: ParamannaFooterPro
           title: 'Sister House',
           links: [
             { name: 'Renzen Beverages', href: '/renzen' },
-            { name: 'Single-Estate Teas', href: '/tea' },
-            { name: 'Specialty Coffees', href: '/coffees' },
+            { name: 'Single-Estate Teas', href: '/renzen#tea-palette' },
+            { name: 'Specialty Coffees', href: '/renzen#coffee-collection' },
             { name: 'House Portal', href: '/' },
           ],
         },

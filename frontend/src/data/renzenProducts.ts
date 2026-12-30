@@ -128,6 +128,101 @@ export interface RenzenCatalogItem extends Product {
   filterCategory: string;
 }
 
+export interface DbProductRecord {
+  id: number;
+  name: string;
+  subtitle?: string | null;
+  price: number;
+  originalPrice?: number | null;
+  image: string;
+  badge?: string | null;
+  badgeType?: 'matcha' | 'orange' | 'cream' | null;
+  category: string;
+  subCategory?: string | null;
+}
+
+const CORE_TEA_FILTERS = ['First Flush', 'Matcha', 'Green Tea', 'Spiced & Floral'];
+const CORE_COFFEE_FILTERS = ['Single Origin', 'Cold Brew', 'Dark Roast', 'Espresso'];
+
+function resolveTeaFilterCategory(category: string, subCategory?: string | null): string {
+  const raw = (subCategory || '').trim();
+  if (CORE_TEA_FILTERS.includes(raw)) return raw;
+  const lower = `${category} ${raw}`.toLowerCase();
+  if (lower.includes('matcha') || lower.includes('ceremonial')) return 'Matcha';
+  if (lower.includes('green')) return 'Green Tea';
+  if (
+    lower.includes('spiced') ||
+    lower.includes('floral') ||
+    lower.includes('fruity') ||
+    lower.includes('kahwa') ||
+    lower.includes('botanical')
+  ) {
+    return 'Spiced & Floral';
+  }
+  if (lower.includes('first') || lower.includes('second') || lower.includes('autumn') || lower.includes('flush')) {
+    return 'First Flush';
+  }
+  return raw || 'First Flush';
+}
+
+function resolveCoffeeFilterCategory(subCategory?: string | null): string {
+  const raw = (subCategory || '').trim();
+  if (CORE_COFFEE_FILTERS.includes(raw)) return raw;
+  const lower = raw.toLowerCase();
+  if (lower.includes('cold')) return 'Cold Brew';
+  if (lower.includes('dark') || lower.includes('monsoon')) return 'Dark Roast';
+  if (lower.includes('espresso')) return 'Espresso';
+  if (lower.includes('single') || lower.includes('origin')) return 'Single Origin';
+  return raw || 'Single Origin';
+}
+
+function extractWeightAndSubtitle(subtitle?: string | null, fallbackWeight = '100 g'): string {
+  const text = (subtitle || '').trim();
+  const match = text.match(/\(([^)]+)\)\s*$/);
+  return match ? match[1].trim() : fallbackWeight;
+}
+
+export function mapDbProductToRenzenItem(db: DbProductRecord): RenzenCatalogItem {
+  const isCoffee = db.category.trim().toLowerCase() === 'coffee';
+  const defaultWeight = isCoffee ? '250 g' : db.category.trim().toLowerCase() === 'matcha' ? '50 g' : '100 g';
+  return {
+    id: db.id,
+    brand: 'renzen',
+    name: db.name,
+    subtitle: db.subtitle || '',
+    price: Number(db.price) || 0,
+    originalPrice: db.originalPrice ?? undefined,
+    image: db.image,
+    badge: db.badge ?? undefined,
+    badgeType: db.badgeType ?? undefined,
+    category: db.category,
+    subCategory: db.subCategory ?? undefined,
+    weight: extractWeightAndSubtitle(db.subtitle, defaultWeight),
+    filterCategory: isCoffee
+      ? resolveCoffeeFilterCategory(db.subCategory)
+      : resolveTeaFilterCategory(db.category, db.subCategory),
+  };
+}
+
+export function splitRenzenCatalogFromDb(dbProducts: DbProductRecord[]): {
+  teaItems: RenzenCatalogItem[];
+  coffeeItems: RenzenCatalogItem[];
+} {
+  const teaItems: RenzenCatalogItem[] = [];
+  const coffeeItems: RenzenCatalogItem[] = [];
+
+  for (const prod of dbProducts) {
+    const cat = (prod.category || '').trim().toLowerCase();
+    if (cat === 'tea' || cat === 'matcha') {
+      teaItems.push(mapDbProductToRenzenItem(prod));
+    } else if (cat === 'coffee') {
+      coffeeItems.push(mapDbProductToRenzenItem(prod));
+    }
+  }
+
+  return { teaItems, coffeeItems };
+}
+
 export const TEA_PALETTE_ITEMS: RenzenCatalogItem[] = [
   {
     id: 101,

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { Product } from '@/types';
 
 export interface ChecklistItem extends Product {
@@ -80,20 +80,32 @@ export function ChecklistProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
   }, []);
 
+  const contextValue = useMemo(
+    () => ({
+      items,
+      totalCount: items.length,
+      isOpen,
+      openChecklist,
+      closeChecklist,
+      isInChecklist,
+      toggleItem,
+      removeItem,
+      clearChecklist,
+    }),
+    [
+      items,
+      isOpen,
+      openChecklist,
+      closeChecklist,
+      isInChecklist,
+      toggleItem,
+      removeItem,
+      clearChecklist,
+    ]
+  );
+
   return (
-    <ChecklistContext.Provider
-      value={{
-        items,
-        totalCount: items.length,
-        isOpen,
-        openChecklist,
-        closeChecklist,
-        isInChecklist,
-        toggleItem,
-        removeItem,
-        clearChecklist,
-      }}
-    >
+    <ChecklistContext.Provider value={contextValue}>
       {children}
     </ChecklistContext.Provider>
   );

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { signOut, useSession } from 'next-auth/react';
 import { LogOut } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
@@ -33,49 +33,72 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthModalMode>('signin');
 
-  const user =
-    status === 'authenticated' && session?.user
-      ? {
-          id: session.user.id || '',
-          name: session.user.name,
-          email: session.user.email,
-          role: session.user.role || 'customer',
-        }
-      : null;
+  const sessionUserId = session?.user?.id || '';
+  const sessionUserName = session?.user?.name;
+  const sessionUserEmail = session?.user?.email;
+  const sessionUserRole = session?.user?.role || 'customer';
 
-  const openAuthModal = (mode: AuthModalMode = 'signin') => {
+  const user = useMemo(
+    () =>
+      status === 'authenticated' && session?.user
+        ? {
+            id: sessionUserId,
+            name: sessionUserName,
+            email: sessionUserEmail,
+            role: sessionUserRole,
+          }
+        : null,
+    [status, session?.user, sessionUserId, sessionUserName, sessionUserEmail, sessionUserRole]
+  );
+
+  const openAuthModal = useCallback((mode: AuthModalMode = 'signin') => {
     setAuthMode(mode);
     setIsAuthModalOpen(true);
-  };
+  }, []);
 
-  const closeAuthModal = () => {
+  const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
-  };
+  }, []);
 
-  const refreshSession = async (data?: { name?: string }) => {
-    await update(data);
-  };
+  const refreshSession = useCallback(
+    async (data?: { name?: string }) => {
+      await update(data);
+    },
+    [update]
+  );
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     await signOut({ redirect: false });
     showToast('Signed out cleanly', <LogOut size={15} />);
-  };
+  }, [showToast]);
+
+  const contextValue = useMemo(
+    () => ({
+      user,
+      status,
+      isAuthenticated: status === 'authenticated' && Boolean(user),
+      isAuthModalOpen,
+      authMode,
+      openAuthModal,
+      closeAuthModal,
+      setAuthMode,
+      refreshSession,
+      logout,
+    }),
+    [
+      user,
+      status,
+      isAuthModalOpen,
+      authMode,
+      openAuthModal,
+      closeAuthModal,
+      refreshSession,
+      logout,
+    ]
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        status,
-        isAuthenticated: status === 'authenticated' && Boolean(user),
-        isAuthModalOpen,
-        authMode,
-        openAuthModal,
-        closeAuthModal,
-        setAuthMode,
-        refreshSession,
-        logout,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

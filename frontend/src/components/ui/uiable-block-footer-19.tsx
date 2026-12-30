@@ -43,11 +43,13 @@ export default function Footer19({
   mandalaSrc,
 }: Footer19Props) {
   const isRenzen = variant === 'renzen';
+  const footerRef = useRef<HTMLElement>(null);
   const leftMandalaRef = useRef<HTMLDivElement>(null);
   const rightMandalaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!mandalaSrc) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const tweens: gsap.core.Tween[] = [];
 
@@ -58,6 +60,7 @@ export default function Footer19({
           duration: 40,
           ease: 'none',
           repeat: -1,
+          paused: true,
           transformOrigin: '50% 50%',
         })
       );
@@ -70,18 +73,35 @@ export default function Footer19({
           duration: 40,
           ease: 'none',
           repeat: -1,
+          paused: true,
           transformOrigin: '50% 50%',
         })
       );
     }
 
+    const el = footerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      tweens.forEach((t) => t.play());
+      return () => tweens.forEach((t) => t.kill());
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        tweens.forEach((tween) => (visible ? tween.play() : tween.pause()));
+      },
+      { rootMargin: '220px 0px' }
+    );
+    observer.observe(el);
+
     return () => {
+      observer.disconnect();
       tweens.forEach((tween) => tween.kill());
     };
   }, [mandalaSrc]);
 
   return (
-    <footer className={`${styles.footer} ${isRenzen ? styles.footerRenzen : ''}`}>
+    <footer ref={footerRef} className={`${styles.footer} ${isRenzen ? styles.footerRenzen : ''}`}>
       <div className={styles.waveDivider} aria-hidden="true">
         <svg
           viewBox="0 0 1440 72"

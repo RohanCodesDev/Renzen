@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import { useState } from 'react';
-import { Coffee, Leaf, Sprout, Check } from 'lucide-react';
+import { Coffee, Leaf, Sprout, Check, Heart } from 'lucide-react';
 import styles from './ProductCard.module.css';
 import { useCart } from '@/context/CartContext';
+import { useChecklist } from '@/context/ChecklistContext';
 import { useToast } from '@/context/ToastContext';
 
 import { Product } from '@/data';
@@ -14,10 +15,24 @@ interface Props {
 
 export default function ProductCard({ product }: Props) {
   const { addItem } = useCart();
+  const { isInChecklist, toggleItem } = useChecklist();
   const { showToast } = useToast();
   const [added, setAdded] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const [bump, setBump] = useState(false);
+  const isWishlisted = isInChecklist(product.id);
+
+  const handleToggleChecklist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const addedToSaved = toggleItem({
+      ...product,
+      brand: product.brand || (product.category === 'Pantry' ? 'paramanno' : 'renzen'),
+    });
+    showToast(
+      addedToSaved ? `${product.name} saved to checklist` : `${product.name} removed from checklist`,
+      <Heart size={16} />
+    );
+  };
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -82,11 +97,12 @@ export default function ProductCard({ product }: Props) {
           )}
         </div>
 
-        {/* Wishlist */}
+        {/* Wishlist / Checklist */}
         <button
+          type="button"
           className={`${styles.wishlistBtn} ${isWishlisted ? styles.wishlisted : ''}`}
-          onClick={() => setIsWishlisted(!isWishlisted)}
-          aria-label="Wishlist"
+          onClick={handleToggleChecklist}
+          aria-label={isWishlisted ? 'Remove from checklist' : 'Save to checklist'}
         >
           <svg width="16" height="16" viewBox="0 0 24 24"
             fill={isWishlisted ? 'currentColor' : 'none'}

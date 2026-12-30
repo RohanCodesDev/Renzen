@@ -32,7 +32,7 @@
   min-height: 100vh;
   background-color: #FFFCE6;
   color: #231B15;
-  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   overflow-x: clip;
 }
 
@@ -103,7 +103,7 @@
 }
 
 .heroTitle {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(2.45rem, 3.85vw, 3.6rem);
   font-weight: 700;
   line-height: 1.08;
@@ -130,12 +130,12 @@
 }
 
 .heroSubtext {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
   font-weight: 400;
-  line-height: 1.72;
-  color: #5A4C3A;
-  max-width: 460px;
+  line-height: 1.7;
+  color: #4E4133;
+  max-width: 465px;
   margin: 0;
 }
 
@@ -148,14 +148,16 @@
 }
 
 .heroPrimaryBtn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.76rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #FFFCE6;
   background: #231B15;
@@ -166,6 +168,26 @@
   transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heroPrimaryBtn::after,
+.heroSecondaryBtn::after,
+.renzenBannerBtn::after,
+.cardActionBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.18) 50%, transparent 78%);
+  transform: translateX(-125%);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.heroPrimaryBtn:hover::after,
+.heroSecondaryBtn:hover::after,
+.renzenBannerBtn:hover::after,
+.cardActionBtn:hover::after {
+  transform: translateX(125%);
 }
 
 .heroPrimaryBtn:hover {
@@ -187,13 +209,15 @@
 }
 
 .heroSecondaryBtn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.76rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #231B15;
   background: transparent;
@@ -218,6 +242,19 @@
   gap: 0.75rem;
 }
 
+.bentoTileDepth {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heroBento:hover .bentoTileDepth:not(:hover) {
+  opacity: 0.86;
+}
+
 .bentoTile {
   position: relative;
   display: block;
@@ -227,6 +264,37 @@
   border-radius: 6px;
   background: #FAF2C8;
   border: 1px solid #E8DFAF;
+}
+
+.bentoCaption {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.55rem;
+  z-index: 3;
+  padding: 0.38rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(35, 27, 21, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFCE6;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.bentoTile:hover .bentoCaption {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .bentoTall {
@@ -322,12 +390,12 @@
 .trustMarqueeItem {
   display: inline-flex;
   align-items: center;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.74rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(255, 252, 230, 0.88);
+  color: rgba(255, 252, 230, 0.92);
   white-space: nowrap;
 }
 
@@ -356,7 +424,7 @@
 }
 
 .sectionHeading {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(1.95rem, 3.1vw, 2.6rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -371,21 +439,21 @@
 }
 
 .sectionSubtitle {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.94rem;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
   font-weight: 400;
   line-height: 1.65;
-  color: #5A4C3A;
+  color: #4E4133;
   max-width: 540px;
   margin: 0 auto;
   text-align: center;
 }
 
 .sectionActionLink {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.74rem;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #5A4C3A;
   text-decoration: none;
@@ -461,7 +529,7 @@
 }
 
 .catRowLabel {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.95rem;
   font-weight: 600;
   color: #231B15;
@@ -505,8 +573,9 @@
   border-radius: 9999px;
   background: #FAF2C8;
   border: 1px solid #E8DFAF;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.76rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
   color: #231B15;
 }
 
@@ -606,7 +675,7 @@
 }
 
 .productNameLine {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.02rem;
   font-weight: 400;
   line-height: 1.32;
@@ -620,17 +689,17 @@
 }
 
 .productQtyBracket {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.82rem;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
   font-weight: 400;
   letter-spacing: 0;
-  color: rgba(35, 27, 21, 0.68);
+  color: rgba(35, 27, 21, 0.72);
   white-space: nowrap;
 }
 
 .productPriceLine {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.94rem;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: 0;
   color: #231B15;
@@ -638,14 +707,16 @@
 }
 
 .cardActionBtn {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   margin-top: auto;
   padding: 0.62rem 0.9rem;
   border-radius: 6px;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.7rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
@@ -690,14 +761,14 @@
   gap: 0.45rem;
   background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(35, 27, 21, 0.28);
+  border-bottom: 1px solid rgba(35, 27, 21, 0.32);
   padding: 0.25rem 0.1rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.76rem;
-  font-weight: 500;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(35, 27, 21, 0.72);
+  color: rgba(35, 27, 21, 0.82);
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
@@ -711,7 +782,8 @@
   padding: 3rem 0;
   text-align: center;
   color: #6B5C4F;
-  font-size: 0.92rem;
+  font-size: 1.08rem;
+  font-weight: 600;
 }
 
 /* ── 4. HERITAGE (SHARED STYLES IF REFERENCED) ────────────────── */
@@ -748,9 +820,10 @@
 }
 
 .heritageLead {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 1rem;
-  line-height: 1.78;
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.62;
   color: #4D4036;
   margin: 0;
   max-width: 520px;
@@ -771,7 +844,7 @@
 }
 
 .pillarHeading {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 1.12rem;
   font-weight: 600;
   color: #231B15;
@@ -779,9 +852,10 @@
 }
 
 .pillarBody {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.9rem;
-  line-height: 1.65;
+  font-family: var(--font-body);
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.55;
   color: #5A4C3A;
   margin: 0;
 }
@@ -813,7 +887,7 @@
 }
 
 .renzenLeadTitle {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 3.2vw, 2.95rem);
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -829,34 +903,45 @@
 }
 
 .renzenBannerDesc {
-  font-family: 'Product Sans', sans-serif;
-  font-size: 1rem;
-  line-height: 1.72;
-  color: #5A4C3A;
-  max-width: 460px;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: #4E4133;
+  max-width: 465px;
   margin: 0;
 }
 
 .renzenBannerBtn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.76rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: #FFFCE6;
   background: #231B15;
   padding: 0.95rem 2rem;
   border-radius: 6px;
   text-decoration: none;
-  transition: background-color 0.22s ease;
+  transition: background-color 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
+}
+
+.renzenBannerBtn svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .renzenBannerBtn:hover {
   background: #9A5618;
+}
+
+.renzenBannerBtn:hover svg {
+  transform: translateX(4px);
 }
 
 /* ── RESPONSIVE ──────────────────────────────────────────────── */
@@ -993,7 +1078,7 @@
   }
 
   .heroSubtext {
-    font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+    font-size: clamp(0.96rem, 3.8vw, 1.06rem);
     line-height: 1.62;
   }
 
@@ -1012,8 +1097,8 @@
   }
 
   .trustMarqueeItem {
-    font-size: 0.68rem;
-    letter-spacing: 0.13em;
+    font-size: 0.78rem;
+    letter-spacing: 0.11em;
   }
 
   .bestSellersSection,
@@ -1083,18 +1168,18 @@
   }
 
   .productQtyBracket {
-    font-size: 0.72rem;
+    font-size: 0.76rem;
   }
 
   .productPriceLine {
-    font-size: 0.84rem;
+    font-size: 0.88rem;
     margin-bottom: 0.6rem;
   }
 
   .cardActionBtn {
-    min-height: 38px;
+    min-height: 40px;
     padding: 0.46rem 0.4rem;
-    font-size: 0.62rem;
+    font-size: 0.66rem;
     letter-spacing: 0.08em;
   }
 }
@@ -1119,7 +1204,7 @@
   }
 
   .heroSubtext {
-    font-size: 0.88rem;
-    line-height: 1.5;
+    font-size: 0.92rem;
+    line-height: 1.52;
   }
 }

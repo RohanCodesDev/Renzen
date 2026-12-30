@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ListChecks, ShoppingCart, Trash2, X } from 'lucide-react';
@@ -11,6 +12,15 @@ export default function ChecklistDrawer() {
   const { items, totalCount, isOpen, closeChecklist, removeItem, clearChecklist } = useChecklist();
   const { addItem, openCart } = useCart();
   const { showToast } = useToast();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeChecklist();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, closeChecklist]);
 
   const handleMoveToCart = (itemId: number) => {
     const product = items.find((i) => i.id === itemId);
@@ -37,7 +47,13 @@ export default function ChecklistDrawer() {
         aria-hidden="true"
       />
 
-      <aside className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ''}`} aria-label="Pantry Checklist">
+      <aside
+        className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ''}`}
+        role="dialog"
+        aria-modal={isOpen}
+        aria-hidden={!isOpen}
+        aria-label="Pantry Checklist"
+      >
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <span className={styles.headerIcon}>

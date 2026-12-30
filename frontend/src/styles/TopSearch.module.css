@@ -55,7 +55,7 @@
 }
 
 .wordmark {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(1.2rem, 1.75vw, 1.48rem);
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -82,12 +82,12 @@
   border: none;
   border-radius: 9999px;
   padding: 0.46rem 0.85rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.72rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: rgba(35, 27, 21, 0.78);
+  color: rgba(35, 27, 21, 0.84);
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease;
   white-space: nowrap;
@@ -128,7 +128,7 @@
 }
 
 .accountInitial {
-  font-family: 'Urbanist', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1;
@@ -144,7 +144,7 @@
   border-radius: 9999px;
   background: #9A5618;
   color: #FFFCE6;
-  font-family: 'Product Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.6rem;
   font-weight: 700;
   line-height: 1;
@@ -162,10 +162,10 @@
   border: none;
   border-radius: 9999px;
   padding: 0.48rem 1rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.71rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -214,24 +214,26 @@
   background: transparent;
   border: none;
   outline: none;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.88rem;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  font-weight: 400;
   color: #231B15;
   padding: 0.2rem 0;
 }
 
 .searchInput::placeholder {
-  color: #8A7A6B;
+  color: #6B5C4F;
 }
 
 .clearBtn {
   background: none;
   border: none;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #6B5C4F;
+  color: #5A4C3A;
   cursor: pointer;
   padding: 0.2rem 0;
 }
@@ -254,8 +256,9 @@
   justify-content: space-between;
   padding: 0.42rem 0;
   border-bottom: 1px solid #E8DFAF;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.82rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
   color: #231B15;
   text-decoration: none;
   background: none;
@@ -272,7 +275,8 @@
 }
 
 .searchItemTag {
-  font-size: 0.68rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #9A5618;
@@ -281,7 +285,8 @@
 .searchEmpty {
   max-width: 580px;
   margin: 0.75rem auto 0;
-  font-size: 0.82rem;
+  font-size: 0.98rem;
+  font-weight: 500;
   color: #8A7A6B;
 }
 
@@ -295,10 +300,10 @@
   border: none;
   border-radius: 9999px;
   padding: 0.42rem 0.75rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #231B15;
   cursor: pointer;
@@ -319,10 +324,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: 'Product Sans', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #231B15;
   text-decoration: none;

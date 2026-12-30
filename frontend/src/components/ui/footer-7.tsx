@@ -18,9 +18,9 @@ export interface Footer7Props {
 
 const defaultLinks: Footer7Link[] = [
   { name: 'Pantry', href: '#provisions' },
-  { name: 'Heritage', href: '#heritage' },
-  { name: 'Teas', href: '/tea' },
-  { name: 'Coffees', href: '/coffees' },
+  { name: 'Categories', href: '#categories' },
+  { name: 'Teas', href: '/renzen#tea-palette' },
+  { name: 'Coffees', href: '/renzen#coffee-collection' },
 ];
 
 export const Footer7 = ({

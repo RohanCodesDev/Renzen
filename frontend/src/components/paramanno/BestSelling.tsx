@@ -1,9 +1,12 @@
+import { memo, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
+import { fetchCatalogProducts } from '@/lib/productCache';
 import FadeInSection from '@/components/ui/FadeInSection';
 import ParamannaCard, { type ParamannaProvision } from './ParamannaCard';
 import PantryCategoryDock from './PantryCategoryDock';
+import type { DbProductRecord } from '@/data/renzenProducts';
 import styles from '@/styles/ParamannaHome.module.css';
 
 interface BestSellingProps {
@@ -87,29 +90,82 @@ const PROVISIONS: ParamannaProvision[] = [
 ];
 
 const CORE_CATEGORIES = ['Seeds', 'Ghee', 'Honey', 'Millets', 'Spices'];
+const PANTRY_SUBCATS = ['Ghee', 'Honey', 'Seeds', 'Millets', 'Spices', 'Oils', 'Others'];
 
-export default function BestSelling({
+function mapDbProductToProvision(db: DbProductRecord): ParamannaProvision {
+  const subtitleText = (db.subtitle || '').trim();
+  const weightMatch = subtitleText.match(/\(([^)]+)\)\s*$/);
+  const resolvedCategory =
+    db.category === 'Organic' || db.category === 'Pantry'
+      ? (db.subCategory || 'Others').trim()
+      : db.category.trim();
+
+  return {
+    id: db.id,
+    brand: 'paramanno',
+    name: db.name,
+    subtitle: subtitleText,
+    price: Number(db.price) || 0,
+    originalPrice: db.originalPrice ?? undefined,
+    image: db.image,
+    weight: weightMatch ? weightMatch[1].trim() : '250 g',
+    category: resolvedCategory,
+    subCategory: db.subCategory ?? undefined,
+  };
+}
+
+function BestSelling({
   activeCategory,
   onSelectCategory,
   searchQuery = '',
   onSearchChange,
 }: BestSellingProps) {
-  const filteredProducts = PROVISIONS.filter((prod) => {
-    if (activeCategory === 'Others') {
-      if (CORE_CATEGORIES.includes(prod.category)) return false;
-    } else if (activeCategory !== 'All' && prod.category !== activeCategory) {
-      return false;
-    }
+  const [dbProvisions, setDbProvisions] = useState<ParamannaProvision[] | null>(null);
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return (
-        prod.name.toLowerCase().includes(q) ||
-        prod.category.toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
+  useEffect(() => {
+    let cancelled = false;
+    fetchCatalogProducts().then((data) => {
+      if (cancelled || !data) return;
+      const pantryItems = data
+        .filter((item) => {
+          const cat = (item.category || '').trim();
+          return cat === 'Organic' || cat === 'Pantry' || PANTRY_SUBCATS.includes(cat);
+        })
+        .map(mapDbProductToProvision);
+      if (pantryItems.length > 0) {
+        setDbProvisions(pantryItems);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const catalog = useMemo(
+    () => (dbProvisions && dbProvisions.length > 0 ? dbProvisions : PROVISIONS),
+    [dbProvisions]
+  );
+
+  const filteredProducts = useMemo(
+    () =>
+      catalog.filter((prod) => {
+        if (activeCategory === 'Others') {
+          if (CORE_CATEGORIES.includes(prod.category)) return false;
+        } else if (activeCategory !== 'All' && prod.category !== activeCategory) {
+          return false;
+        }
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          return (
+            prod.name.toLowerCase().includes(q) ||
+            prod.category.toLowerCase().includes(q)
+          );
+        }
+        return true;
+      }),
+    [catalog, activeCategory, searchQuery]
+  );
 
   const handleViewAll = () => {
     onSelectCategory('All');
@@ -153,14 +209,27 @@ export default function BestSelling({
         {filteredProducts.length > 0 ? (
           <FadeInSection delay={0.06} className={styles.productGrid}>
             <AnimatePresence mode="popLayout">
-              {filteredProducts.map((prod) => (
+              {filteredProducts.map((prod, idx) => (
                 <motion.div
                   key={prod.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                  initial={{
+                    opacity: 0,
+                    x: -34,
+                    clipPath: 'inset(0 28% 0 0 round 6px)',
+                  }}
+                  whileInView={{
+                    opacity: 1,
+                    x: 0,
+                    clipPath: 'inset(0 0% 0 0 round 6px)',
+                  }}
+                  viewport={{ once: true, amount: 0.14 }}
+                  exit={{ opacity: 0, x: 18 }}
+                  transition={{
+                    duration: 0.88,
+                    delay: (idx % 3) * 0.11,
+                    ease: EASE_EDITORIAL,
+                  }}
                   className={styles.productCardMotionWrap}
                 >
                   <ParamannaCard product={prod} />
@@ -188,3 +257,5 @@ export default function BestSelling({
     </section>
   );
 }
+
+export default memo(BestSelling);

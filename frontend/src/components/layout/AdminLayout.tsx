@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { useToast } from '@/context/ToastContext';
 import { useSession, signOut } from 'next-auth/react';
 import { 
   LayoutDashboard, 
@@ -25,6 +26,8 @@ export default function AdminLayout({ children, title = "Admin Dashboard" }: { c
   const { data: session, status } = useSession();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMessagesOpen, setIsMessagesOpen] = useState(false);
+  const [adminSearch, setAdminSearch] = useState('');
+  const { showToast } = useToast();
   const { queries, unreadCount, markAsRead } = useMessages();
   const isAdmin = session?.user?.role === 'admin';
   
@@ -103,11 +106,15 @@ export default function AdminLayout({ children, title = "Admin Dashboard" }: { c
                 <Search size={16} color="var(--brown-mid)" />
                 <input 
                   type="text" 
-                  placeholder="Search orders, products, or customers..." 
-                  className={styles.searchInput} 
+                  placeholder="Search orders or customers..." 
+                  className={styles.searchInput}
+                  value={adminSearch}
+                  onChange={(e) => setAdminSearch(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
-                      alert('Global search is coming soon!');
+                      const q = adminSearch.trim();
+                      const target = router.pathname === '/adminCustomers' ? '/adminCustomers' : '/adminOrders';
+                      router.push(q ? `${target}?q=${encodeURIComponent(q)}` : target);
                     }
                   }}
                 />
@@ -161,7 +168,17 @@ export default function AdminLayout({ children, title = "Admin Dashboard" }: { c
                 )}
               </div>
 
-              <button className={styles.iconBtn} onClick={() => alert('No new system notifications.')}>
+              <button
+                className={styles.iconBtn}
+                onClick={() => {
+                  if (unreadCount > 0) {
+                    setIsMessagesOpen(true);
+                    showToast(`${unreadCount} unread customer message(s).`);
+                  } else {
+                    showToast('All caught up — no unread notifications.');
+                  }
+                }}
+              >
                 <Bell size={18} />
               </button>
               <Image 

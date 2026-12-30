@@ -1,42 +1,17 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import { prisma } from '@/lib/prisma';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { proxyToBackend, requireAdminSession } from '@/lib/backend';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'GET') {
-    try {
-      const products = await prisma.product.findMany({
-        orderBy: { createdAt: 'desc' }
-      });
-      return res.status(200).json(products);
-    } catch {
-      return res.status(500).json({ error: 'Failed to fetch products' });
-    }
+    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
+    return proxyToBackend(req, res, '/api/products');
   }
 
   if (req.method === 'POST') {
-    try {
-      const data = req.body;
-      const product = await prisma.product.create({
-        data: {
-          name: data.name,
-          subtitle: data.subtitle,
-          price: Number(data.price),
-          originalPrice: data.originalPrice ? Number(data.originalPrice) : null,
-          image: data.image,
-          category: data.category,
-          subCategory: data.subCategory,
-          badge: data.badge,
-          badgeType: data.badgeType,
-          status: data.status || 'In Stock',
-          stock: data.stock ? Number(data.stock) : 0,
-        }
-      });
-      return res.status(201).json(product);
-    } catch (error) {
-      console.error(error);
-      return res.status(500).json({ error: 'Failed to create product' });
-    }
+    if (!(await requireAdminSession(req, res))) return;
+    return proxyToBackend(req, res, '/api/products');
   }
 
-  return res.status(405).json({ error: 'Method not allowed' });
+  res.setHeader('Allow', ['GET', 'POST']);
+  return res.status(405).end(`Method ${req.method} Not Allowed`);
 }
