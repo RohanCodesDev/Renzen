@@ -58,6 +58,7 @@
   width: 100%;
   display: flex;
   align-items: center;
+  overflow: hidden;
   background-color: transparent;
   color: #231B15;
 }
@@ -334,6 +335,8 @@
 
 /* ── 2. DARK ACCENT BLENDED-EDGE TRUST MARQUEE ───────────────── */
 .trustStrip {
+  position: relative;
+  z-index: 2;
   background: #231B15;
   padding: 1rem 0;
   overflow: hidden;

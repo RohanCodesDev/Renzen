@@ -104,21 +104,13 @@ function OurTeaPalette({
                 <motion.div
                   key={prod.id}
                   layout
-                  initial={{
-                    opacity: 0,
-                    x: -34,
-                    clipPath: 'inset(0 28% 0 0 round 6px)',
-                  }}
-                  whileInView={{
-                    opacity: 1,
-                    x: 0,
-                    clipPath: 'inset(0 0% 0 0 round 6px)',
-                  }}
-                  viewport={{ once: true, amount: 0.14 }}
-                  exit={{ opacity: 0, x: 18 }}
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  exit={{ opacity: 0 }}
                   transition={{
-                    duration: 0.88,
-                    delay: (idx % 3) * 0.11,
+                    duration: 0.62,
+                    delay: (idx % 3) * 0.045,
                     ease: EASE_EDITORIAL,
                   }}
                   className={styles.productCardMotionWrap}

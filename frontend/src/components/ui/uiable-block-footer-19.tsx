@@ -49,55 +49,40 @@ export default function Footer19({
 
   useEffect(() => {
     if (!mandalaSrc) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const tweens: gsap.core.Tween[] = [];
+    const ctx = gsap.context(() => {
+      if (leftMandalaRef.current) {
+        gsap.fromTo(
+          leftMandalaRef.current,
+          { rotation: 0 },
+          {
+            rotation: 360,
+            duration: 28,
+            ease: 'none',
+            repeat: -1,
+            transformOrigin: '50% 50%',
+            force3D: true,
+          }
+        );
+      }
 
-    if (leftMandalaRef.current) {
-      tweens.push(
-        gsap.to(leftMandalaRef.current, {
-          rotation: '+=360',
-          duration: 40,
-          ease: 'none',
-          repeat: -1,
-          paused: true,
-          transformOrigin: '50% 50%',
-        })
-      );
-    }
+      if (rightMandalaRef.current) {
+        gsap.fromTo(
+          rightMandalaRef.current,
+          { rotation: 0 },
+          {
+            rotation: -360,
+            duration: 28,
+            ease: 'none',
+            repeat: -1,
+            transformOrigin: '50% 50%',
+            force3D: true,
+          }
+        );
+      }
+    }, footerRef);
 
-    if (rightMandalaRef.current) {
-      tweens.push(
-        gsap.to(rightMandalaRef.current, {
-          rotation: '-=360',
-          duration: 40,
-          ease: 'none',
-          repeat: -1,
-          paused: true,
-          transformOrigin: '50% 50%',
-        })
-      );
-    }
-
-    const el = footerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      tweens.forEach((t) => t.play());
-      return () => tweens.forEach((t) => t.kill());
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries[0]?.isIntersecting ?? false;
-        tweens.forEach((tween) => (visible ? tween.play() : tween.pause()));
-      },
-      { rootMargin: '220px 0px' }
-    );
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      tweens.forEach((tween) => tween.kill());
-    };
+    return () => ctx.revert();
   }, [mandalaSrc]);
 
   return (

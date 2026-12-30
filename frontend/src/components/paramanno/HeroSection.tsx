@@ -51,8 +51,6 @@ export default function HeroSection() {
     offset: ['start start', 'end start'],
   });
 
-  const rosesY = useTransform(scrollYProgress, [0, 1], [0, 40]);
-  const rosesScale = useTransform(scrollYProgress, [0, 1], [1, 1.035]);
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -16]);
   const tileYEven = useTransform(scrollYProgress, [0, 1], [0, -14]);
   const tileYOdd = useTransform(scrollYProgress, [0, 1], [0, 12]);
@@ -62,10 +60,9 @@ export default function HeroSection() {
       <motion.div
         className={styles.heroRosesWrap}
         aria-hidden="true"
-        initial={{ opacity: 0, x: -12, y: 12 }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{ duration: 0.9, delay: 0.08, ease: EASE_EDITORIAL }}
-        style={{ y: rosesY, scale: rosesScale }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.75, delay: 0.08, ease: EASE_EDITORIAL }}
       >
         <Image
           src="/paramanna/rosesIllustration.svg"

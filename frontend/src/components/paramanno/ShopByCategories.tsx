@@ -66,20 +66,12 @@ function ShopByCategories({ onSelectCategory }: ShopByCategoriesProps) {
           {CATEGORY_CARDS.map((cat, idx) => (
             <motion.div
               key={cat.title}
-              initial={{
-                opacity: 0,
-                x: -36,
-                clipPath: 'inset(0 36% 0 0 round 6px)',
-              }}
-              whileInView={{
-                opacity: 1,
-                x: 0,
-                clipPath: 'inset(0 0% 0 0 round 6px)',
-              }}
-              viewport={{ once: true, amount: 0.18 }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.14 }}
               transition={{
-                duration: 0.92,
-                delay: idx * 0.09,
+                duration: 0.65,
+                delay: idx * 0.045,
                 ease: EASE_EDITORIAL,
               }}
               className={styles.catRowMotionWrap}
