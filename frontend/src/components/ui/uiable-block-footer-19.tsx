@@ -55,7 +55,7 @@ export default function Footer19({
       tweens.push(
         gsap.to(leftMandalaRef.current, {
           rotation: '+=360',
-          duration: 18,
+          duration: 40,
           ease: 'none',
           repeat: -1,
           transformOrigin: '50% 50%',
@@ -67,7 +67,7 @@ export default function Footer19({
       tweens.push(
         gsap.to(rightMandalaRef.current, {
           rotation: '-=360',
-          duration: 18,
+          duration: 40,
           ease: 'none',
           repeat: -1,
           transformOrigin: '50% 50%',

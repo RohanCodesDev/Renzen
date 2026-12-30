@@ -22,18 +22,19 @@ import { useMessages } from '@/context/MessagesContext';
 
 export default function AdminLayout({ children, title = "Admin Dashboard" }: { children: React.ReactNode, title?: string }) {
   const router = useRouter();
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMessagesOpen, setIsMessagesOpen] = useState(false);
   const { queries, unreadCount, markAsRead } = useMessages();
+  const isAdmin = session?.user?.role === 'admin';
   
   useEffect(() => {
-    if (status === 'unauthenticated') {
+    if (status === 'unauthenticated' || (status === 'authenticated' && !isAdmin)) {
       router.push('/admin/login');
     }
-  }, [status, router]);
+  }, [status, isAdmin, router]);
 
-  if (status === 'loading' || status === 'unauthenticated') {
+  if (status === 'loading' || status === 'unauthenticated' || !isAdmin) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: 'var(--bg-cream)' }}>
         <p style={{ color: 'var(--brown-dark)' }}>Loading...</p>

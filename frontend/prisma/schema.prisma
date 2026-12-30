@@ -28,10 +28,14 @@ model Customer {
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
+  passwordHash String?
+  phone        String?
   address      String?
+  role         String   @default("customer")
   totalSpent   Float    @default(0)
   ordersCount  Int      @default(0)
   joinedAt     DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
   orders       Order[]
 }
 

@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { Leaf, Menu, X } from 'lucide-react';
+import { Leaf, Menu, User, X } from 'lucide-react';
 import styles from './Navbar.module.css';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 
 const NAV_LINKS = [
@@ -15,6 +16,7 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { isAuthenticated, user, openAuthModal } = useAuth();
   const { totalCount, openCart } = useCart();
   const prevCountRef = useRef(totalCount);
   const [bump, setBump] = useState(false);
@@ -60,6 +62,27 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className={styles.actions}>
+          {isAuthenticated && user ? (
+            <Link
+              href="/account?brand=renzen"
+              className={styles.actionBtn}
+              aria-label="Your Account"
+              title={`Signed in as ${user.name || user.email}`}
+            >
+              <User size={18} />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className={styles.actionBtn}
+              onClick={() => openAuthModal('signin')}
+              aria-label="Sign in or create account"
+              title="Sign In / Create Account"
+            >
+              <User size={18} />
+            </button>
+          )}
+
           <button
             type="button"
             className={styles.actionBtn}

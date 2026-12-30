@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Search, ShoppingCart, Menu, X, Store, LayoutGrid, Leaf, Bookmark } from 'lucide-react';
+import { Search, ShoppingCart, Menu, X, Store, LayoutGrid, Leaf, Bookmark, User } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useChecklist } from '@/context/ChecklistContext';
 import { SlideNav } from '@/components/ui/slide-nav';
@@ -30,6 +31,7 @@ export default function TopSearch({
   onSearchChange,
   onSelectCategory,
 }: TopSearchProps) {
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const { totalCount, openCart } = useCart();
   const { totalCount: checklistCount, openChecklist } = useChecklist();
   const [scrolled, setScrolled] = useState(false);
@@ -158,6 +160,32 @@ export default function TopSearch({
                 <span className={styles.checklistBadge}>{checklistCount}</span>
               )}
             </button>
+            {isAuthenticated && user ? (
+              <Link
+                href="/account"
+                className={`${styles.checklistIconBtn} ${styles.accountActiveBtn}`}
+                aria-label={`Account (${user.name || user.email || 'Profile'})`}
+                title={`Signed in as ${user.name || user.email}`}
+              >
+                <span className={styles.accountInitial}>
+                  {(user.name || user.email || 'U').trim().charAt(0).toUpperCase()}
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className={styles.checklistIconBtn}
+                aria-label="Sign in or create account"
+                title="Sign In / Create Account"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setMobileMenuOpen(false);
+                  openAuthModal('signin');
+                }}
+              >
+                <User size={14} strokeWidth={1.7} />
+              </button>
+            )}
             <motion.button
               key={cartPulseKey}
               type="button"
@@ -295,6 +323,28 @@ export default function TopSearch({
                 <Search size={14} strokeWidth={1.6} />
                 <span>Search</span>
               </button>
+              {isAuthenticated && user ? (
+                <Link
+                  href="/account"
+                  className={styles.mobileNavLink}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <User size={14} strokeWidth={1.6} />
+                  <span>{user.name ? `Account (${user.name.split(' ')[0]})` : 'Your Account'}</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.mobileNavLink}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openAuthModal('signin');
+                  }}
+                >
+                  <User size={14} strokeWidth={1.6} />
+                  <span>Sign In / Account</span>
+                </button>
+              )}
             </nav>
           )}
         </div>

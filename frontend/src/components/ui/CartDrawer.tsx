@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ShoppingCart, Leaf, Sun, ArrowRight, Tag, Truck } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import styles from './CartDrawer.module.css';
@@ -27,12 +28,41 @@ export default function CartDrawer() {
     clearCart
   } = useCart();
 
+  const { isAuthenticated, user, openAuthModal } = useAuth();
   const { showToast } = useToast();
   const [couponInput, setCouponInput] = useState('');
   const [couponMsg, setCouponMsg] = useState<{ text: string; isError?: boolean } | null>(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [showCheckoutForm, setShowCheckoutForm] = useState(false);
   const [customerInfo, setCustomerInfo] = useState({ name: '', email: '', address: '' });
+
+  useEffect(() => {
+    if (!showCheckoutForm || !isAuthenticated || !user) return;
+    let cancelled = false;
+
+    fetch('/api/account/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { user?: { name?: string; email?: string; address?: string | null } } | null) => {
+        if (cancelled) return;
+        setCustomerInfo((prev) => ({
+          name: prev.name || data?.user?.name || user.name || '',
+          email: prev.email || data?.user?.email || user.email || '',
+          address: prev.address || data?.user?.address || '',
+        }));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setCustomerInfo((prev) => ({
+          name: prev.name || user.name || '',
+          email: prev.email || user.email || '',
+          address: prev.address,
+        }));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showCheckoutForm, isAuthenticated, user]);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -296,6 +326,27 @@ export default function CartDrawer() {
             ) : (
               <form onSubmit={handleCheckout} className={styles.checkoutForm}>
                 <h4 className={styles.formTitle}>Shipping &amp; Delivery Details</h4>
+                {!isAuthenticated && (
+                  <p style={{ fontSize: '0.78rem', color: 'var(--brown-mid)', margin: '0 0 0.35rem' }}>
+                    Have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal('signin')}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        color: 'inherit',
+                        fontWeight: 700,
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Sign in
+                    </button>{' '}
+                    to autofill and save your order.
+                  </p>
+                )}
                 <input
                   required
                   type="text"

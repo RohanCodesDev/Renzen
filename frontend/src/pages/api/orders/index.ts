@@ -34,7 +34,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         items: OrderItemInput[];
       };
 
-      const resolvedEmail = customerEmail || `guest_${Date.now()}@example.com`;
+      const resolvedEmail = customerEmail
+        ? customerEmail.trim().toLowerCase()
+        : `guest_${Date.now()}@example.com`;
       let customer = await prisma.customer.findUnique({ where: { email: resolvedEmail } });
       if (!customer) {
         customer = await prisma.customer.create({
@@ -43,6 +45,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             email: resolvedEmail,
             address: customerAddress || 'N/A'
           }
+        });
+      } else if (customerAddress && (!customer.address || customer.address === 'N/A')) {
+        customer = await prisma.customer.update({
+          where: { id: customer.id },
+          data: {
+            address: customerAddress,
+            ...(customerName && customer.name === 'Guest User' ? { name: customerName } : {}),
+          },
         });
       }
 

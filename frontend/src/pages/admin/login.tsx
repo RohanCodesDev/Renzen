@@ -21,6 +21,7 @@ export default function AdminLogin() {
       redirect: false,
       email,
       password,
+      loginType: 'admin',
     });
 
     if (res?.error) {

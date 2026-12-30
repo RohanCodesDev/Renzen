@@ -1,0 +1,543 @@
+/* ═══════════════════════════════════════════════════════════════
+   AUTH MODAL, FORMS & ACCOUNT PORTAL STYLES
+   Supports Paramanna (Sunlit Yellow / Espresso) & Renzen (Off-White / Forest)
+   ═══════════════════════════════════════════════════════════════ */
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  background: rgba(26, 19, 15, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modalDialog {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.modalCloseBtn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1px solid rgba(35, 27, 21, 0.16);
+  color: #231B15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.modalCloseBtn:hover {
+  background: rgba(35, 27, 21, 0.08);
+  border-color: rgba(35, 27, 21, 0.35);
+}
+
+.authCard {
+  --auth-bg: #FFFCE6;
+  --auth-surface: #FAF2C8;
+  --auth-border: #E8DFAF;
+  --auth-ink: #231B15;
+  --auth-muted: #5A4C3A;
+  --auth-accent: #9A5618;
+  --auth-btn-bg: #231B15;
+  --auth-btn-ink: #FFFCE6;
+  --auth-btn-hover: #9A5618;
+
+  position: relative;
+  width: 100%;
+  background: var(--auth-bg);
+  color: var(--auth-ink);
+  border: 1px solid var(--auth-border);
+  border-radius: 12px;
+  padding: 2rem clamp(1.25rem, 3vw, 2rem);
+  box-shadow: 0 24px 60px rgba(35, 27, 21, 0.18);
+  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.authCardRenzen {
+  --auth-bg: #FAF7F2;
+  --auth-surface: #EFEBE4;
+  --auth-border: rgba(26, 19, 15, 0.12);
+  --auth-ink: #1A130F;
+  --auth-muted: #5A524C;
+  --auth-accent: #385E38;
+  --auth-btn-bg: #1D2E20;
+  --auth-btn-ink: #FAF7F2;
+  --auth-btn-hover: #385E38;
+}
+
+.authCardRenzen .modalCloseBtn {
+  color: #1A130F;
+  border-color: rgba(26, 19, 15, 0.16);
+}
+
+.cardHeader {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.houseTag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--auth-accent);
+  margin-bottom: 0.45rem;
+}
+
+.cardTitle {
+  font-family: 'Urbanist', sans-serif;
+  font-size: clamp(1.55rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--auth-ink);
+  margin: 0 0 0.4rem;
+  line-height: 1.12;
+}
+
+.cardSubtitle {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--auth-muted);
+  margin: 0;
+}
+
+.tabSwitcher {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.35rem;
+  background: var(--auth-surface);
+  border: 1px solid var(--auth-border);
+  padding: 0.3rem;
+  border-radius: 9999px;
+  margin-bottom: 1.4rem;
+}
+
+.tabBtn {
+  border: none;
+  background: transparent;
+  color: var(--auth-muted);
+  border-radius: 9999px;
+  padding: 0.55rem 0.9rem;
+  font-family: 'Product Sans', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.tabBtnActive {
+  background: var(--auth-btn-bg);
+  color: var(--auth-btn-ink);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.errorBanner {
+  padding: 0.72rem 0.9rem;
+  border-radius: 6px;
+  background: rgba(180, 48, 36, 0.09);
+  border: 1px solid rgba(180, 48, 36, 0.28);
+  color: #9A261B;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fieldLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fieldLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--auth-ink);
+}
+
+.optionalHint {
+  font-size: 0.72rem;
+  color: var(--auth-muted);
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.textInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid var(--auth-border);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--auth-ink);
+  font-family: 'Product Sans', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.textInput:focus {
+  border-color: var(--auth-accent);
+  background: #FFFFFF;
+}
+
+.passwordInput {
+  padding-right: 2.6rem;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 0.6rem;
+  background: transparent;
+  border: none;
+  color: var(--auth-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.eyeBtn:hover {
+  color: var(--auth-ink);
+}
+
+.submitBtn {
+  margin-top: 0.35rem;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 6px;
+  border: 1px solid var(--auth-btn-bg);
+  background: var(--auth-btn-bg);
+  color: var(--auth-btn-ink);
+  font-family: 'Product Sans', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  transition: background-color 0.24s ease, border-color 0.24s ease, opacity 0.2s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--auth-btn-hover);
+  border-color: var(--auth-btn-hover);
+}
+
+.submitBtn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.cardFooterNote {
+  margin-top: 1.15rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--auth-muted);
+}
+
+.switchLinkBtn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--auth-accent);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── STANDALONE AUTH PAGE SHELL & ACCOUNT DASHBOARD ──────────── */
+.pageShell {
+  min-height: 100vh;
+  background: #FFFCE6;
+  color: #231B15;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.pageShellRenzen {
+  background: #FAF7F2;
+  color: #1A130F;
+}
+
+.pageTopBar {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
+}
+
+.backLink:hover {
+  opacity: 1;
+}
+
+.brandWordmarkLink {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+}
+
+.authCenterMain {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem clamp(1.15rem, 3vw, 2rem) 3.5rem;
+}
+
+.accountMain {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1.15rem, 3vw, 2.5rem) 4.5rem;
+}
+
+.accountHeroRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+.accountHeading {
+  font-family: 'Urbanist', sans-serif;
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0.25rem 0 0;
+  line-height: 1.1;
+}
+
+.accountEmailSub {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: #5A4C3A;
+}
+
+.accountActionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.outlineBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 6px;
+  border: 1px solid rgba(35, 27, 21, 0.22);
+  background: transparent;
+  color: #231B15;
+  font-family: 'Product Sans', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.outlineBtn:hover {
+  background: #FAF2C8;
+  border-color: #231B15;
+}
+
+.accountGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.panelCard {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid #E8DFAF;
+  border-radius: 10px;
+  padding: 1.6rem;
+}
+
+.panelTitle {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 1.15rem;
+}
+
+.statsMiniRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1.4rem;
+}
+
+.statMiniBox {
+  background: #FAF2C8;
+  border: 1px solid #E8DFAF;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.statMiniLabel {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5A4C3A;
+  margin-bottom: 0.2rem;
+}
+
+.statMiniVal {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #231B15;
+}
+
+.ordersStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.orderCard {
+  background: #FFFCE6;
+  border: 1px solid #E8DFAF;
+  border-radius: 8px;
+  padding: 1.1rem 1.2rem;
+}
+
+.orderTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.orderIdText {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5A4C3A;
+}
+
+.orderStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 9999px;
+  background: #FAF2C8;
+  border: 1px solid #E8DFAF;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9A5618;
+}
+
+.orderItemsList {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  color: #231B15;
+}
+
+.orderBottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(35, 27, 21, 0.08);
+  font-size: 0.84rem;
+}
+
+.emptyOrdersText {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #5A4C3A;
+}
+
+@media (max-width: 860px) {
+  .accountGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -12,6 +12,7 @@ import {
   Search,
   ShoppingCart,
   Sprout,
+  User,
   X,
 } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/lib/motion';
@@ -19,6 +20,7 @@ import {
   COFFEE_COLLECTION_ITEMS,
   TEA_PALETTE_ITEMS,
 } from '@/data/renzenProducts';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useChecklist } from '@/context/ChecklistContext';
 import { SlideNav } from '@/components/ui/slide-nav';
@@ -154,6 +156,7 @@ export default function RenzenLanding() {
   });
   const paramannaParallaxY = useTransform(scrollYProgress, [0, 1], [-12, 12]);
 
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const { totalCount, openCart } = useCart();
   const prevCountRef = useRef(totalCount);
   const { totalCount: checklistCount, openChecklist } = useChecklist();
@@ -265,6 +268,33 @@ export default function RenzenLanding() {
                   <span className={styles.checklistBadge}>{checklistCount}</span>
                 )}
               </button>
+
+              {isAuthenticated && user ? (
+                <Link
+                  href="/account?brand=renzen"
+                  className={`${styles.checklistIconBtn} ${styles.accountActiveBtn}`}
+                  aria-label={`Account (${user.name || user.email || 'Profile'})`}
+                  title={`Signed in as ${user.name || user.email}`}
+                >
+                  <span className={styles.accountInitial}>
+                    {(user.name || user.email || 'U').trim().charAt(0).toUpperCase()}
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.checklistIconBtn}
+                  aria-label="Sign in or create account"
+                  title="Sign In / Create Account"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setMobileMenuOpen(false);
+                    openAuthModal('signin');
+                  }}
+                >
+                  <User size={14} strokeWidth={1.7} />
+                </button>
+              )}
 
               <motion.button
                 key={cartPulseKey}
@@ -404,6 +434,28 @@ export default function RenzenLanding() {
                   <Search size={14} strokeWidth={1.6} />
                   <span>Search</span>
                 </button>
+                {isAuthenticated && user ? (
+                  <Link
+                    href="/account?brand=renzen"
+                    className={styles.mobileNavLink}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <User size={14} strokeWidth={1.6} />
+                    <span>{user.name ? `Account (${user.name.split(' ')[0]})` : 'Your Account'}</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.mobileNavLink}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      openAuthModal('signin');
+                    }}
+                  >
+                    <User size={14} strokeWidth={1.6} />
+                    <span>Sign In / Account</span>
+                  </button>
+                )}
               </nav>
             )}
           </div>

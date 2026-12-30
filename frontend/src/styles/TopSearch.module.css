@@ -120,6 +120,20 @@
   color: #9A5618;
 }
 
+.accountActiveBtn {
+  background: #FAF2C8;
+  border-color: #9A5618;
+  color: #231B15;
+  text-decoration: none;
+}
+
+.accountInitial {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .checklistBadge {
   position: absolute;
   top: -3px;
@@ -407,6 +421,16 @@
 
   .floatingBar {
     padding: 0 0.65rem;
+  }
+
+  .actionsRow {
+    gap: 0.25rem;
+  }
+
+  .utilityBtn,
+  .checklistIconBtn {
+    width: 29px;
+    height: 29px;
   }
 
   .bagBtn {
