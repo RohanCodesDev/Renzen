@@ -21,6 +21,8 @@ export interface Product {
   weight?: string;
   tags?: string[];
   inStock?: boolean;
+  stock?: number;
+  status?: string;
   description?: string;
   flavorNotes?: string[];
   origin?: string;

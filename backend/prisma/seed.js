@@ -253,10 +253,68 @@ const SEED_PRODUCTS = [
   },
 ];
 
+const DEFAULT_COUPONS = [
+  {
+    code: 'RENZEN20',
+    description: '20% off signature teas, matcha & coffee',
+    discountType: 'percent',
+    discountValue: 20,
+    minOrderAmount: 0,
+    isActive: true,
+  },
+  {
+    code: 'PARAMANNA10',
+    description: '10% off Paramanna pantry provisions',
+    discountType: 'percent',
+    discountValue: 10,
+    minOrderAmount: 0,
+    isActive: true,
+  },
+  {
+    code: 'PARAMANNO10',
+    description: '10% off Paramanna pantry provisions (legacy alias)',
+    discountType: 'percent',
+    discountValue: 10,
+    minOrderAmount: 0,
+    isActive: true,
+  },
+  {
+    code: 'FIRSTORDER',
+    description: '15% welcome savings on first order',
+    discountType: 'percent',
+    discountValue: 15,
+    minOrderAmount: 0,
+    isActive: true,
+  },
+];
+
 async function main() {
+  await prisma.storeSettings.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      storeName: 'The House of Paramanna',
+      supportEmail: 'support@paramanna.in',
+      freeShippingThreshold: 499,
+      flatShippingFee: 60,
+      sandboxOrdersEnabled: true,
+    },
+  });
+
+  for (const coupon of DEFAULT_COUPONS) {
+    await prisma.coupon.upsert({
+      where: { code: coupon.code },
+      update: {},
+      create: coupon,
+    });
+  }
+
   const existingCount = await prisma.product.count();
   if (existingCount > 0 && !process.argv.includes('--reset')) {
-    console.log(`Skipping seed: ${existingCount} products already exist in Neon DB. Pass --reset to re-seed.`);
+    console.log(
+      `Products already seeded (${existingCount}); ensured default StoreSettings and ${DEFAULT_COUPONS.length} coupons exist.`
+    );
     return;
   }
 
@@ -267,7 +325,7 @@ async function main() {
   for (const product of SEED_PRODUCTS) {
     await prisma.product.create({ data: product });
   }
-  console.log(`Seeded ${SEED_PRODUCTS.length} products into Neon DB.`);
+  console.log(`Seeded ${SEED_PRODUCTS.length} products, StoreSettings, and ${DEFAULT_COUPONS.length} coupons into Neon DB.`);
 }
 
 main()

@@ -111,6 +111,9 @@ function mapDbProductToProvision(db: DbProductRecord): ParamannaProvision {
     weight: weightMatch ? weightMatch[1].trim() : '250 g',
     category: resolvedCategory,
     subCategory: db.subCategory ?? undefined,
+    stock: db.stock,
+    status: db.status ?? undefined,
+    inStock: db.status !== 'Out of Stock' && (db.stock === undefined || db.stock > 0),
   };
 }
 
@@ -128,6 +131,8 @@ function BestSelling({
       if (cancelled || !data) return;
       const pantryItems = data
         .filter((item) => {
+          const st = (item.status || '').trim();
+          if (st === 'Hidden' || st === 'Archived') return false;
           const cat = (item.category || '').trim();
           return cat === 'Organic' || cat === 'Pantry' || PANTRY_SUBCATS.includes(cat);
         })

@@ -22,15 +22,20 @@ function RenzenProductCard({ product }: RenzenProductCardProps) {
   const [justAddedToCart, setJustAddedToCart] = useState(false);
 
   const checklisted = isInChecklist(product.id);
+  const isOutOfStock =
+    product.inStock === false ||
+    product.status === 'Out of Stock' ||
+    (typeof product.stock === 'number' && product.stock <= 0);
 
   const handleAddToCart = useCallback(() => {
+    if (isOutOfStock) return;
     addItem(product);
     setJustAddedToCart(true);
     showToast(`${product.name} added to cart`, <ShoppingCart size={15} color="#385E38" />);
     setTimeout(() => {
       setJustAddedToCart(false);
     }, 1250);
-  }, [addItem, product, showToast]);
+  }, [addItem, isOutOfStock, product, showToast]);
 
   const handleToggleChecklist = useCallback(() => {
     const added = toggleItem(product);
@@ -114,10 +119,21 @@ function RenzenProductCard({ product }: RenzenProductCardProps) {
         className={`${styles.cardActionBtn} ${styles.addToCartBtn} ${
           justAddedToCart ? styles.addToCartBtnAdded : ''
         }`}
+        disabled={isOutOfStock}
+        style={isOutOfStock ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
         onClick={handleAddToCart}
       >
         <AnimatePresence mode="wait" initial={false}>
-          {justAddedToCart ? (
+          {isOutOfStock ? (
+            <motion.span
+              key="oos"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              Out of Stock
+            </motion.span>
+          ) : justAddedToCart ? (
             <motion.span
               key="added"
               initial={{ opacity: 0, y: 6 }}

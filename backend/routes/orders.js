@@ -1,8 +1,13 @@
 const express = require('express');
 const { prisma } = require('../lib/prisma');
 const { normalizeEmail, isValidEmail } = require('../lib/auth');
-const { sendOrderConfirmationEmail, sendAdminNotificationEmail } = require('../lib/email');
+const {
+  sendOrderConfirmationEmail,
+  sendAdminNotificationEmail,
+  sendOrderShippedEmail,
+} = require('../lib/email');
 const { createRateLimiter } = require('../lib/rateLimit');
+const { computeCouponDiscount } = require('./coupons');
 
 const router = express.Router();
 const orderLimiter = createRateLimiter({
@@ -11,18 +16,17 @@ const orderLimiter = createRateLimiter({
   message: 'Too many order submissions. Please wait a minute before retrying.',
 });
 
-const FREE_SHIPPING_THRESHOLD = 499;
-const SHIPPING_FEE = 60;
-const VALID_COUPONS = {
-  RENZEN20: 0.2,
-  PARAMANNA10: 0.1,
-  PARAMANNO10: 0.1,
-  FIRSTORDER: 0.15,
-};
 const ALLOWED_ORDER_STATUSES = new Set(['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled']);
 const ALLOWED_PAYMENT_STATUSES = new Set(['Pending', 'Paid', 'Failed', 'Refunded']);
 
-/** GET /api/orders — Lists orders with sanitized customer info and items. */
+function isSafeTrackingUrl(val) {
+  if (typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (!trimmed) return true;
+  return /^https?:\/\/.+/i.test(trimmed) && trimmed.length <= 1024;
+}
+
+/** GET /api/orders — Lists orders with sanitized customer info, items, and shipping details. */
 router.get('/', async (req, res) => {
   try {
     const rawLimit = Number.parseInt(String(req.query.limit || ''), 10);
@@ -55,7 +59,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-/** POST /api/orders — Validates items, verifies DB pricing & stock, and creates the order atomically. */
+/** POST /api/orders — Validates items, DB pricing, StoreSettings shipping rules, DB coupons, and atomic stock deduction. */
 router.post('/', orderLimiter, async (req, res) => {
   const { customerName, customerEmail, customerAddress, couponCode, total, items } = req.body || {};
 
@@ -102,12 +106,32 @@ router.post('/', orderLimiter, async (req, res) => {
       : 'N/A';
 
   try {
-    // Batch fetch matching catalog products once prior to transaction (avoids N+1 queries)
     const names = Array.from(new Set(sanitizedItems.map((it) => it.productName)));
-    const dbProducts = await prisma.product.findMany({
-      where: { name: { in: names } },
-      select: { id: true, name: true, price: true, stock: true },
-    });
+    const [dbProducts, settings] = await Promise.all([
+      prisma.product.findMany({
+        where: { name: { in: names } },
+        select: { id: true, name: true, price: true, stock: true, status: true },
+      }),
+      prisma.storeSettings.upsert({
+        where: { id: 1 },
+        update: {},
+        create: {
+          id: 1,
+          storeName: 'The House of Paramanna',
+          supportEmail: 'support@paramanna.in',
+          freeShippingThreshold: 499,
+          flatShippingFee: 60,
+          sandboxOrdersEnabled: true,
+        },
+      }),
+    ]);
+
+    if (!settings.sandboxOrdersEnabled) {
+      return res.status(503).json({
+        error: 'Storefront direct checkout is currently paused by the administrator.',
+      });
+    }
+
     const productByName = new Map(dbProducts.map((p) => [p.name, p]));
 
     let subtotal = 0;
@@ -116,15 +140,21 @@ router.post('/', orderLimiter, async (req, res) => {
 
     for (const it of sanitizedItems) {
       const dbMatch = productByName.get(it.productName);
-      if (dbMatch && dbMatch.stock > 0) {
-        if (dbMatch.stock < it.qty) {
-          return res.status(409).json({ error: `${dbMatch.name} does not have enough stock remaining.` });
+      if (dbMatch) {
+        if (dbMatch.status === 'Out of Stock' || dbMatch.stock < it.qty) {
+          return res.status(409).json({
+            error:
+              dbMatch.stock === 0
+                ? `${dbMatch.name} is currently out of stock.`
+                : `${dbMatch.name} only has ${dbMatch.stock} left in stock.`,
+          });
         }
         stockUpdates.push({ id: dbMatch.id, name: dbMatch.name, qty: it.qty });
       }
       const unitPrice = dbMatch ? Number(dbMatch.price) : it.clientPrice;
       subtotal += unitPrice * it.qty;
       verifiedItems.push({
+        productId: dbMatch ? dbMatch.id : null,
         productName: it.productName,
         qty: it.qty,
         price: unitPrice,
@@ -133,11 +163,28 @@ router.post('/', orderLimiter, async (req, res) => {
 
     const normalizedCoupon =
       typeof couponCode === 'string' ? couponCode.trim().toUpperCase() : '';
-    const discountRate = normalizedCoupon ? VALID_COUPONS[normalizedCoupon] || 0 : 0;
-    const discount = Math.round(subtotal * discountRate);
-    const discountedSubtotal = Math.max(0, subtotal - discount);
-    const shipping = discountedSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-    const authoritativeTotal = discountedSubtotal + shipping;
+    let appliedCouponRecord = null;
+    let discountAmount = 0;
+
+    if (normalizedCoupon) {
+      const dbCoupon = await prisma.coupon.findUnique({ where: { code: normalizedCoupon } });
+      if (
+        dbCoupon &&
+        dbCoupon.isActive &&
+        (!dbCoupon.expiresAt || new Date(dbCoupon.expiresAt).getTime() >= Date.now()) &&
+        (dbCoupon.maxUses === null || dbCoupon.usedCount < dbCoupon.maxUses) &&
+        subtotal >= dbCoupon.minOrderAmount
+      ) {
+        appliedCouponRecord = dbCoupon;
+        discountAmount = computeCouponDiscount(dbCoupon, subtotal);
+      }
+    }
+
+    const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+    const freeThreshold = Math.max(0, Number(settings.freeShippingThreshold) || 0);
+    const flatFee = Math.max(0, Number(settings.flatShippingFee) || 0);
+    const shippingFee = discountedSubtotal >= freeThreshold ? 0 : flatFee;
+    const authoritativeTotal = discountedSubtotal + shippingFee;
 
     const result = await prisma.$transaction(
       async (tx) => {
@@ -155,12 +202,33 @@ router.post('/', orderLimiter, async (req, res) => {
               throw new Error(`INSUFFICIENT_STOCK:${stockUpdates[i].name}`);
             }
           }
-          await tx.product.updateMany({
-            where: {
-              id: { in: stockUpdates.map((u) => u.id) },
-              stock: 0,
-            },
-            data: { status: 'Out of Stock' },
+
+          const updatedProducts = await tx.product.findMany({
+            where: { id: { in: stockUpdates.map((u) => u.id) } },
+            select: { id: true, stock: true, status: true },
+          });
+
+          await Promise.all(
+            updatedProducts.map((p) => {
+              if (p.status === 'Hidden' || p.status === 'Archived') return Promise.resolve();
+              const nextStatus = p.stock <= 0 ? 'Out of Stock' : p.stock <= 5 ? 'Low Stock' : 'In Stock';
+              if (nextStatus === p.status) return Promise.resolve();
+              return tx.product.update({
+                where: { id: p.id },
+                data: { status: nextStatus },
+              });
+            })
+          );
+        }
+
+        if (appliedCouponRecord) {
+          const couponWhere =
+            appliedCouponRecord.maxUses !== null
+              ? { id: appliedCouponRecord.id, usedCount: { lt: appliedCouponRecord.maxUses } }
+              : { id: appliedCouponRecord.id };
+          await tx.coupon.updateMany({
+            where: couponWhere,
+            data: { usedCount: { increment: 1 } },
           });
         }
 
@@ -195,6 +263,10 @@ router.post('/', orderLimiter, async (req, res) => {
           data: {
             customerId: customer.id,
             total: authoritativeTotal,
+            couponCode: appliedCouponRecord ? appliedCouponRecord.code : null,
+            discountAmount,
+            shippingFee,
+            stockDeducted: stockUpdates.length > 0,
             items: {
               create: verifiedItems,
             },
@@ -229,7 +301,7 @@ router.post('/', orderLimiter, async (req, res) => {
     sendOrderConfirmationEmail(result.customer.email, result.order.id, result.authoritativeTotal);
     sendAdminNotificationEmail(
       'New Order Placed',
-      `A new order (${result.order.id}) was placed by ${result.customer.name} for ₹${result.authoritativeTotal}.`
+      `Order #${result.order.id.substring(0, 8).toUpperCase()} was placed by ${result.customer.name} for ₹${result.authoritativeTotal}.`
     );
 
     return res.status(201).json(result.order);
@@ -243,10 +315,20 @@ router.post('/', orderLimiter, async (req, res) => {
   }
 });
 
-/** PUT /api/orders/:id — Updates order fulfillment or payment status cleanly. */
+/**
+ * PUT /api/orders/:id — Updates status, paymentStatus, courier/tracking info, adminNotes,
+ * and atomically restores/re-deducts product stock when cancelling or un-cancelling orders.
+ */
 router.put('/:id', async (req, res) => {
   const { id } = req.params;
-  const { status, paymentStatus } = req.body || {};
+  const {
+    status,
+    paymentStatus,
+    courierName,
+    trackingNumber,
+    trackingUrl,
+    adminNotes,
+  } = req.body || {};
 
   if (!id || typeof id !== 'string') {
     return res.status(400).json({ error: 'Invalid order ID' });
@@ -258,37 +340,163 @@ router.put('/:id', async (req, res) => {
   if (paymentStatus !== undefined && !ALLOWED_PAYMENT_STATUSES.has(paymentStatus)) {
     return res.status(400).json({ error: 'Unsupported payment status.' });
   }
-  if (status === undefined && paymentStatus === undefined) {
-    return res.status(400).json({ error: 'Status update value is required.' });
+  if (trackingUrl !== undefined && trackingUrl !== null && !isSafeTrackingUrl(String(trackingUrl))) {
+    return res.status(400).json({ error: 'Tracking URL must start with http:// or https://.' });
+  }
+
+  const hasAnyField =
+    status !== undefined ||
+    paymentStatus !== undefined ||
+    courierName !== undefined ||
+    trackingNumber !== undefined ||
+    trackingUrl !== undefined ||
+    adminNotes !== undefined;
+
+  if (!hasAnyField) {
+    return res.status(400).json({ error: 'At least one order update field is required.' });
   }
 
   try {
-    const order = await prisma.order.update({
+    const existing = await prisma.order.findUnique({
       where: { id },
-      data: {
-        ...(status !== undefined ? { status } : {}),
-        ...(paymentStatus !== undefined ? { paymentStatus } : {}),
-      },
-      include: {
-        customer: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-            address: true,
-          },
-        },
-        items: true,
-      },
+      include: { items: true, customer: true },
     });
-    return res.status(200).json(order);
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
+    const nextStatus = status !== undefined ? status : existing.status;
+    const shouldRestoreStock = nextStatus === 'Cancelled' && existing.stockDeducted;
+    const shouldRedeductStock =
+      existing.status === 'Cancelled' &&
+      nextStatus !== 'Cancelled' &&
+      !existing.stockDeducted &&
+      existing.items.length > 0;
+
+    const updatedOrder = await prisma.$transaction(
+      async (tx) => {
+        if (shouldRestoreStock && existing.items.length > 0) {
+          for (const item of existing.items) {
+            const product = item.productId
+              ? await tx.product.findUnique({ where: { id: item.productId } })
+              : await tx.product.findFirst({ where: { name: item.productName } });
+            if (product) {
+              const restoredStock = product.stock + item.qty;
+              const restoredStatus =
+                product.status === 'Hidden' || product.status === 'Archived'
+                  ? product.status
+                  : restoredStock <= 5
+                  ? 'Low Stock'
+                  : 'In Stock';
+              await tx.product.update({
+                where: { id: product.id },
+                data: { stock: restoredStock, status: restoredStatus },
+              });
+            }
+          }
+          if (existing.customer) {
+            await tx.customer.update({
+              where: { id: existing.customerId },
+              data: {
+                ordersCount: Math.max(0, existing.customer.ordersCount - 1),
+                totalSpent: Math.max(0, existing.customer.totalSpent - existing.total),
+              },
+            });
+          }
+        } else if (shouldRedeductStock) {
+          for (const item of existing.items) {
+            const product = item.productId
+              ? await tx.product.findUnique({ where: { id: item.productId } })
+              : await tx.product.findFirst({ where: { name: item.productName } });
+            if (product) {
+              if (product.stock < item.qty) {
+                throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
+              }
+              const nextStock = product.stock - item.qty;
+              const nextProdStatus =
+                product.status === 'Hidden' || product.status === 'Archived'
+                  ? product.status
+                  : nextStock <= 0
+                  ? 'Out of Stock'
+                  : nextStock <= 5
+                  ? 'Low Stock'
+                  : 'In Stock';
+              await tx.product.update({
+                where: { id: product.id },
+                data: { stock: nextStock, status: nextProdStatus },
+              });
+            }
+          }
+          if (existing.customer) {
+            await tx.customer.update({
+              where: { id: existing.customerId },
+              data: {
+                ordersCount: existing.customer.ordersCount + 1,
+                totalSpent: existing.customer.totalSpent + existing.total,
+              },
+            });
+          }
+        }
+
+        const updatePayload = {
+          ...(status !== undefined ? { status } : {}),
+          ...(paymentStatus !== undefined ? { paymentStatus } : {}),
+          ...(courierName !== undefined
+            ? { courierName: typeof courierName === 'string' && courierName.trim() ? courierName.trim().slice(0, 80) : null }
+            : {}),
+          ...(trackingNumber !== undefined
+            ? { trackingNumber: typeof trackingNumber === 'string' && trackingNumber.trim() ? trackingNumber.trim().slice(0, 100) : null }
+            : {}),
+          ...(trackingUrl !== undefined
+            ? { trackingUrl: typeof trackingUrl === 'string' && trackingUrl.trim() ? trackingUrl.trim().slice(0, 1024) : null }
+            : {}),
+          ...(adminNotes !== undefined
+            ? { adminNotes: typeof adminNotes === 'string' && adminNotes.trim() ? adminNotes.trim().slice(0, 500) : null }
+            : {}),
+          ...(shouldRestoreStock ? { stockDeducted: false } : {}),
+          ...(shouldRedeductStock ? { stockDeducted: true } : {}),
+        };
+
+        return tx.order.update({
+          where: { id },
+          data: updatePayload,
+          include: {
+            customer: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                phone: true,
+                address: true,
+              },
+            },
+            items: true,
+          },
+        });
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
+
+    if (existing.status !== 'Shipped' && updatedOrder.status === 'Shipped' && updatedOrder.customer?.email) {
+      sendOrderShippedEmail(updatedOrder.customer.email, updatedOrder.id, {
+        courierName: updatedOrder.courierName,
+        trackingNumber: updatedOrder.trackingNumber,
+        trackingUrl: updatedOrder.trackingUrl,
+      });
+    }
+
+    return res.status(200).json(updatedOrder);
   } catch (err) {
+    if (err instanceof Error && err.message.startsWith('INSUFFICIENT_STOCK:')) {
+      const prod = err.message.split(':')[1] || 'Item';
+      return res.status(409).json({ error: `Cannot restore order: ${prod} has insufficient stock.` });
+    }
     if (err && err.code === 'P2025') {
       return res.status(404).json({ error: 'Order not found' });
     }
     console.error('Backend PUT /api/orders/:id error:', err);
-    return res.status(500).json({ error: 'Failed to update order status' });
+    return res.status(500).json({ error: 'Failed to update order' });
   }
 });
 

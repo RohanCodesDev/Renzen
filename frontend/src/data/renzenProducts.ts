@@ -139,6 +139,8 @@ export interface DbProductRecord {
   badgeType?: 'matcha' | 'orange' | 'cream' | null;
   category: string;
   subCategory?: string | null;
+  stock?: number;
+  status?: string | null;
 }
 
 const CORE_TEA_FILTERS = ['First Flush', 'Matcha', 'Green Tea', 'Spiced & Floral'];
@@ -197,6 +199,9 @@ export function mapDbProductToRenzenItem(db: DbProductRecord): RenzenCatalogItem
     badgeType: db.badgeType ?? undefined,
     category: db.category,
     subCategory: db.subCategory ?? undefined,
+    stock: db.stock,
+    status: db.status ?? undefined,
+    inStock: db.status !== 'Out of Stock' && (db.stock === undefined || db.stock > 0),
     weight: extractWeightAndSubtitle(db.subtitle, defaultWeight),
     filterCategory: isCoffee
       ? resolveCoffeeFilterCategory(db.subCategory)
@@ -212,6 +217,8 @@ export function splitRenzenCatalogFromDb(dbProducts: DbProductRecord[]): {
   const coffeeItems: RenzenCatalogItem[] = [];
 
   for (const prod of dbProducts) {
+    const st = (prod.status || '').trim();
+    if (st === 'Hidden' || st === 'Archived') continue;
     const cat = (prod.category || '').trim().toLowerCase();
     if (cat === 'tea' || cat === 'matcha') {
       teaItems.push(mapDbProductToRenzenItem(prod));

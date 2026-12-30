@@ -16,6 +16,7 @@ export default function CartDrawer() {
     discount,
     totalPrice,
     isFreeShipping,
+    shippingFee,
     amountNeededForFreeShipping,
     freeShippingThreshold,
     appliedCoupon,
@@ -64,10 +65,10 @@ export default function CartDrawer() {
     };
   }, [showCheckoutForm, isAuthenticated, user]);
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponInput.trim()) return;
-    const res = applyCoupon(couponInput);
+    const res = await applyCoupon(couponInput);
     if (res.success) {
       setCouponMsg({ text: res.message });
       setCouponInput('');
@@ -84,7 +85,6 @@ export default function CartDrawer() {
       return;
     }
 
-    const shippingFee = isFreeShipping ? 0 : 60;
     const finalTotal = totalPrice + shippingFee;
 
     setIsCheckingOut(true);
@@ -132,7 +132,10 @@ export default function CartDrawer() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, closeCart]);
 
-  const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+  const progressPercent =
+    freeShippingThreshold <= 0
+      ? 100
+      : Math.min(100, Math.round((totalPrice / freeShippingThreshold) * 100));
 
   return (
     <>
@@ -318,11 +321,11 @@ export default function CartDrawer() {
               )}
               <div className={styles.calcRow}>
                 <span>Delivery</span>
-                <span>{isFreeShipping ? <strong style={{ color: '#4A7D1B' }}>FREE</strong> : '₹60'}</span>
+                <span>{isFreeShipping ? <strong style={{ color: '#4A7D1B' }}>FREE</strong> : `₹${shippingFee}`}</span>
               </div>
               <div className={styles.totalRow}>
                 <span>Total Due</span>
-                <span className={styles.totalAmount}>₹{totalPrice + (isFreeShipping ? 0 : 60)}</span>
+                <span className={styles.totalAmount}>₹{totalPrice + shippingFee}</span>
               </div>
             </div>
 
@@ -332,7 +335,7 @@ export default function CartDrawer() {
                   className={`btn btn-primary ${styles.checkoutBtn}`}
                   onClick={() => handleCheckout()}
                 >
-                  Proceed to Checkout — ₹{totalPrice + (isFreeShipping ? 0 : 60)}
+                  Proceed to Checkout — ₹{totalPrice + shippingFee}
                 </button>
                 <button className={`btn btn-ghost ${styles.continueBtn}`} onClick={closeCart}>
                   Continue Shopping
@@ -391,7 +394,7 @@ export default function CartDrawer() {
                   className={`btn btn-primary ${styles.checkoutBtn}`}
                   disabled={isCheckingOut}
                 >
-                  {isCheckingOut ? 'Securing Order...' : `Confirm Order (₹${totalPrice + (isFreeShipping ? 0 : 60)})`}
+                  {isCheckingOut ? 'Securing Order...' : `Confirm Order (₹${totalPrice + shippingFee})`}
                 </button>
                 <button
                   type="button"

@@ -49,7 +49,35 @@ async function sendAdminNotificationEmail(subject, message) {
   }
 }
 
+async function sendOrderShippedEmail(customerEmail, orderId, shipping = {}) {
+  if (!hasConfiguredSmtp() || !customerEmail) return;
+  try {
+    const trackingBlock = shipping.trackingNumber
+      ? `<p>Tracking ID: <strong>${shipping.trackingNumber}</strong>${shipping.courierName ? ` (${shipping.courierName})` : ''}</p>`
+      : '';
+    const linkBlock = shipping.trackingUrl
+      ? `<p><a href="${shipping.trackingUrl}">Track your shipment</a></p>`
+      : '';
+
+    const info = await transporter.sendMail({
+      from: '"The House of Paramanna" <orders@paramanna.in>',
+      to: customerEmail,
+      subject: `Your Order #${orderId.substring(0, 8).toUpperCase()} Has Shipped`,
+      html: `
+        <h2>Your parcel is on the way!</h2>
+        <p>Order <strong>#${orderId.substring(0, 8).toUpperCase()}</strong> has been dispatched.</p>
+        ${trackingBlock}
+        ${linkBlock}
+      `,
+    });
+    console.log('Shipment email sent:', info.messageId);
+  } catch (error) {
+    console.error('Failed to send shipment email:', error);
+  }
+}
+
 module.exports = {
   sendOrderConfirmationEmail,
   sendAdminNotificationEmail,
+  sendOrderShippedEmail,
 };

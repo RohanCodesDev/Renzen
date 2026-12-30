@@ -8,6 +8,8 @@ const ordersRoutes = require('./routes/orders');
 const customersRoutes = require('./routes/customers');
 const messagesRoutes = require('./routes/messages');
 const uploadsRoutes = require('./routes/uploads');
+const settingsRoutes = require('./routes/settings');
+const couponsRoutes = require('./routes/coupons');
 const { prisma } = require('./lib/prisma');
 const { requireInternalSecret } = require('./lib/internalAuth');
 
@@ -77,6 +79,8 @@ app.use('/api/orders', requireInternalSecret, ordersRoutes);
 app.use('/api/customers', requireInternalSecret, customersRoutes);
 app.use('/api/messages', requireInternalSecret, messagesRoutes);
 app.use('/api/uploads', requireInternalSecret, uploadsRoutes);
+app.use('/api/settings', requireInternalSecret, settingsRoutes);
+app.use('/api/coupons', requireInternalSecret, couponsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Endpoint not found.' });
